@@ -2,1019 +2,986 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>نظام قسم الإشراف التربوي  لمديرية التربية والتعليم لمنطقة البادية الشمالية الشرقية</title>
-<script src="https://cloudflare.com"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>بوابة المشرفين التربويين - البادية الشمالية الشرقية</title>
 <style>
-  * { box-sizing: border-box; }
-  body { 
-    font-family: 'Segoe UI', Tahoma, sans-serif; 
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); 
-    min-height: 100vh;
-    margin: 0; 
-    padding: 20px 15px; 
-    color: #1e293b; 
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #f1f5f9;
+    margin: 0;
+    padding: 0 0 85px 0;
+    color: #1e293b;
   }
-  .container { max-width: 1180px; margin: 0 auto; background: #fff; padding: 22px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); border-top: 6px solid #1e3a8a; }
-  .header-box { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 15px; }
-  .header-box h1 { margin: 0; color: #1e3a8a; font-size: 22px; }
-  .header-box p { margin: 5px 0 0; color: #475569; font-size: 14px; font-weight: bold; }
-  .sync-bar { text-align: center; padding: 7px; border-radius: 6px; font-size: 13px; font-weight: bold; margin-bottom: 15px; background: #e0f2fe; color: #0369a1; }
-
-  /* --- بداية تنسيق التبويبات الجديد بعرض الشاشة --- */
-  .tabs { 
-    display: flex; 
-    width: 100%; 
-    gap: 8px; 
-    margin-bottom: 20px; 
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-    padding: 10px;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
-  }
-
-  .tab-btn { 
-    flex: 1; 
-    text-align: center;
-    padding: 12px 10px; 
-    border: 2px solid transparent; 
-    color: #ffffff !important;
-    border-radius: 8px; 
-    font-weight: bold; 
-    font-size: 14px; 
-    cursor: pointer; 
-    transition: all 0.25s ease;
-    white-space: nowrap;
-    font-family: inherit;
-    opacity: 0.92;
-  }
-
-  /* 1. زر الرئيسية */
-  .tab-btn:nth-child(1) { background: linear-gradient(135deg, #475569, #334155) !important; flex: 0.6; }
-  /* 2. إدخال/تعديل الزيارات */
-  .tab-btn:nth-child(2) { background: linear-gradient(135deg, #2563eb, #1d4ed8) !important; }
-  /* 3. الكشف والتقارير */
-  .tab-btn:nth-child(3) { background: linear-gradient(135deg, #16a34a, #15803d) !important; }
-  /* 4. الخطة الأسبوعية */
-  .tab-btn:nth-child(4) { background: linear-gradient(135deg, #7c3aed, #6d28d9) !important; }
-  /* 5. إدارة المشرفين (الزر الخامس) */
-  .tab-btn:nth-child(5) { background: linear-gradient(135deg, #d97706, #b45309) !important; }
-
-  /* منع البهتان عند التمرير على أي زر */
-  .tab-btn:hover { 
-    opacity: 1 !important;
-    filter: brightness(1.15);
-    transform: translateY(-2px);
-  }
-
-  /* التبويب النشط */
-  .tab-btn.active { 
-    opacity: 1 !important;
-    filter: brightness(1.1);
-    border-color: #ffffff !important; 
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.35);
-    transform: translateY(-2px);
-  }
-  /* --- نهاية تنسيق التبويبات الجديد --- */
-
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; text-align: center; }
-  th, td { border: 1.5px solid #cbd5e1; padding: 9px 7px; font-size: 14px; }
-  th { background: #0f172a; color: #fff; }
-  input[type="text"], input[type="date"], select { padding: 7px 10px; border: 1.5px solid #94a3b8; border-radius: 6px; font-family: inherit; font-size: 14px; }
-  input:focus, select:focus { border-color: #1e3a8a; outline: none; background: #eff6ff; }
-
-  .badge-dir { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; padding: 4px 10px; border-radius: 6px; font-weight: bold; display: inline-block; }
-  .badge-fld { background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 4px 10px; border-radius: 6px; font-weight: bold; display: inline-block; }
-  .badge-off { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; padding: 4px 10px; border-radius: 6px; font-size: 12px; display: inline-block; }
-
-  .split-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 15px; }
-  .card-panel { border: 2px solid #cbd5e1; border-radius: 10px; padding: 14px; background: #fff; }
-  .card-panel.dir-panel { border-top: 5px solid #2563eb; }
-  .card-panel.fld-panel { border-top: 5px solid #16a34a; }
-  .card-panel h3 { margin: 0 0 10px 0; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
-
-  .actions { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
-  .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; color: #fff; }
-  .btn-green { background: #16a34a; }
-  .btn-blue { background: #1d4ed8; }
-  .btn-pdf { background: #e11d48; }
-  .btn-dark { background: #475569; }
-  .btn-red { background: #dc2626; }
-
-  @media (max-width: 768px) { 
-    .tabs { flex-wrap: wrap; }
-    .tab-btn { flex: 1 1 45%; white-space: normal; font-size: 13px; }
-    .split-cards { grid-template-columns: 1fr; } 
-  }
-  @media print { .no-print { display: none !important; } .container { box-shadow: none; border: none; padding: 0; } }
-    /* تنسيق شاشة البداية الترحيبية */
-  .welcome-screen {
-    position: fixed;
-    inset: 0;
+  .top-header {
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
     color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-    padding: 20px;
+    padding: 14px 12px;
     text-align: center;
-    transition: opacity 0.4s ease, visibility 0.4s ease;
+    border-bottom: 4px solid #2563eb;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
   }
-  .welcome-screen.hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
+  .header-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
-  .welcome-card {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    padding: 45px 30px;
-    border-radius: 18px;
-    max-width: 550px;
-    width: 100%;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+  .top-header h1 { margin: 0; font-size: 16px; line-height: 1.4; }
+  .top-header p { margin: 4px 0 0; font-size: 12.5px; color: #93c5fd; font-weight: bold; }
+
+  .sync-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 16px;
+    font-size: 11.5px;
+    font-weight: bold;
+    background: #e0f2fe;
+    color: #0369a1;
   }
-  .welcome-icon {
-    font-size: 58px;
+
+  @keyframes blinkAlert {
+    0%, 100% { opacity: 1; background-color: #fde047; color: #713f12; }
+    50% { opacity: 0.4; background-color: #fef9c3; color: #b45309; }
+  }
+  .alert-banner {
+    display: none;
+    animation: blinkAlert 1s infinite;
+    padding: 9px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 13px;
+    border-bottom: 2px solid #ca8a04;
+  }
+
+  /* شريط التنقل بين الإدخال والخطة الأسبوعية */
+  .nav-tabs {
+    display: flex;
+    background: #ffffff;
+    padding: 8px 12px;
+    gap: 8px;
+    border-bottom: 1.5px solid #cbd5e1;
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .nav-tab-btn {
+    flex: 1;
+    padding: 10px 8px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    background: #e2e8f0;
+    color: #334155;
+    transition: 0.2s;
+  }
+  .nav-tab-btn.active-plan {
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.3);
+  }
+  .nav-tab-btn.active-weekly {
+    background: #7c3aed;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(124, 58, 237, 0.3);
+  }
+
+  .container { max-width: 650px; margin: 0 auto; padding: 12px; }
+
+  .control-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 13px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border: 1px solid #cbd5e1;
     margin-bottom: 12px;
   }
-  .welcome-card h1 {
-    margin: 0 0 10px;
-    font-size: 26px;
-    color: #fff;
+  .field-label { display: block; font-weight: bold; font-size: 13.5px; color: #1e3a8a; margin-bottom: 6px; }
+  select, input[type="text"], input[type="date"], input[type="password"] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #94a3b8;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14.5px;
+    background: #fff;
+    color: #0f172a;
   }
-  .welcome-card h2 {
-    margin: 0 0 18px;
-    font-size: 18px;
-    color: #93c5fd;
-    font-weight: normal;
+  select:focus, input:focus { border-color: #2563eb; outline: none; background: #eff6ff; }
+  select:disabled, input:disabled { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; }
+
+  .week-nav {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 8px;
   }
-  .welcome-card p {
-    margin: 0 0 28px;
-    font-size: 15px;
-    line-height: 1.7;
-    color: #e2e8f0;
-  }
-  .btn-enter {
-    background: #16a34a;
-    color: #fff;
+  .week-nav button {
+    padding: 10px 11px;
     border: none;
-    padding: 14px 36px;
-    font-size: 17px;
+    border-radius: 8px;
+    background: #475569;
+    color: #fff;
     font-weight: bold;
-    border-radius: 10px;
+    font-size: 12.5px;
     cursor: pointer;
-    font-family: inherit;
-    box-shadow: 0 6px 18px rgba(22, 163, 74, 0.4);
-    transition: transform 0.2s, background 0.2s;
-  }
-    /* التنسيق الأساسي للأزرار */
-  .tab-btn { 
-    flex: 1; 
-    text-align: center;
-    padding: 12px 10px; 
-    border: 2px solid transparent; 
-    color: #ffffff;
-    border-radius: 8px; 
-    font-weight: bold; 
-    font-size: 14px; 
-    cursor: pointer; 
-    transition: all 0.25s ease;
     white-space: nowrap;
+  }
+  .week-nav input[type="date"] { flex: 1; text-align: center; direction: ltr; font-weight: bold; }
+
+  .auth-box {
+    border-radius: 10px;
+    padding: 11px;
+    margin-bottom: 12px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 13.5px;
+  }
+  .auth-locked { background: #fef9c3; color: #854d0e; border: 1.5px solid #fde047; }
+  .auth-unlocked { background: #dcfce7; color: #166534; border: 1.5px solid #86efac; }
+  .auth-sys-locked { background: #fee2e2; color: #991b1b; border: 1.5px solid #fca5a5; }
+
+  .day-card {
+    background: #fff;
+    border-radius: 12px;
+    border: 1.5px solid #cbd5e1;
+    margin-bottom: 11px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .day-card-header {
+    background: #1e3a8a;
+    color: #fff;
+    padding: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  .day-card-header span.date-tag {
+    background: rgba(255,255,255,0.18);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    direction: ltr;
+  }
+  .day-card-body { padding: 11px; display: flex; flex-direction: column; gap: 9px; }
+
+  /* تنسيق الجدول الأسبوعي المتجاوب للهاتف مع تثبيت عمود المشرف */
+  .table-scroll-wrap {
+    overflow-x: auto;
+    background: #fff;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .mobile-weekly-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 12.5px;
+  }
+  .mobile-weekly-table th,
+  .mobile-weekly-table td {
+    border: 1px solid #cbd5e1;
+    padding: 7px 5px;
+    vertical-align: middle;
+  }
+  .mobile-weekly-table th {
+    background: #1e3a8a;
+    color: #fff;
+    font-weight: bold;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  .mobile-weekly-table th:first-child,
+  .mobile-weekly-table td:first-child {
+    position: sticky;
+    right: 0;
+    background: #f8fafc;
+    font-weight: bold;
+    color: #0f172a;
+    min-width: 135px;
+    max-width: 150px;
+    text-align: right;
+    z-index: 4;
+    border-left: 2px solid #94a3b8;
+  }
+  .mobile-weekly-table th:first-child {
+    background: #0f172a;
+    color: #fff;
+    z-index: 6;
+  }
+  .cell-school-name {
+    font-weight: bold;
+    color: #1e293b;
+    margin-top: 3px;
+    line-height: 1.3;
+  }
+
+  /* تنسيق بطاقات الخطة الأسبوعية للجميع */
+  .sup-weekly-card {
+
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1.5px solid #cbd5e1;
+    margin-bottom: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .sup-weekly-head {
+    background: #f8fafc;
+    border-bottom: 1.5px solid #e2e8f0;
+    padding: 9px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sup-weekly-name { font-weight: bold; color: #1e3a8a; font-size: 14.5px; }
+  .sup-weekly-spec { font-size: 12px; color: #475569; background: #e2e8f0; padding: 2px 8px; border-radius: 12px; font-weight: bold; }
+  .sup-day-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 13.5px;
+    gap: 8px;
+  }
+  .sup-day-row:last-child { border-bottom: none; }
+  .day-label-col { font-weight: bold; color: #334155; min-width: 68px; }
+  .visit-detail-col { flex: 1; text-align: left; }
+  .badge-dir { background: #dbeafe; color: #1e40af; padding: 2px 7px; border-radius: 5px; font-weight: bold; font-size: 11.5px; }
+  .badge-fld { background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 5px; font-weight: bold; font-size: 11.5px; }
+  .badge-off { background: #f1f5f9; color: #64748b; padding: 2px 7px; border-radius: 5px; font-size: 11.5px; }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 16px;
     font-family: inherit;
-    opacity: 0.9;
+    font-weight: bold;
+    font-size: 14.5px;
+    cursor: pointer;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
   }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-blue { background: #2563eb; }
+  .btn-green { background: #16a34a; }
+  .btn-dark { background: #475569; }
 
-  /* ألوان التبويبات الأربعة */
-  .tab-btn:nth-child(1) { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
-  .tab-btn:nth-child(2) { background: linear-gradient(135deg, #16a34a, #15803d); }
-  .tab-btn:nth-child(3) { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
-  .tab-btn:nth-child(4) { background: linear-gradient(135deg, #d97706, #b45309); }
-
-  /* عند التمرير بالفأرة: يزيد السطوع بدلاً من البهتان */
-  .tab-btn:hover { 
-    opacity: 1;
-    filter: brightness(1.15);
-    transform: translateY(-2px);
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    padding: 10px 14px;
+    box-shadow: 0 -4px 15px rgba(0,0,0,0.12);
+    border-top: 1px solid #cbd5e1;
+    display: flex;
+    gap: 8px;
+    z-index: 100;
   }
+  .bottom-bar button { flex: 1; }
 
-  /* التبويب النشط */
-  .tab-btn.active { 
-    opacity: 1;
-    filter: brightness(1.1);
-    border-color: #ffffff; 
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.35);
-    transform: translateY(-2px);
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.75);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
   }
-
+  .modal-box {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 400px;
+    padding: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  }
+  .modal-box h3 { margin: 0 0 10px; color: #1e3a8a; font-size: 18px; }
 </style>
 </head>
 <body>
-<!-- شاشة البداية الترحيبية -->
-<div id="welcomeScreen" class="welcome-screen no-print">
-  <div class="welcome-card">
-    <div class="welcome-icon">🎓</div>
-    <h1>قسم الإشراف التربوي</h1>
-    <h2>نظام إدارة خطة الزيارات الإشرافية الميدانية</h2>
-    <p>
-      أهلاً ومرحباً بكم الزملاء المشرفون التربويون.<br>
-      منصة إلكترونية موحدة لتنسيق الزيارات الميدانية ومتابعة الخطة الأسبوعية بكل سهولة.
-    </p>
-    <button class="btn-enter" onclick="enterSystem()">🚀 الدخول إلى النظام</button>
+
+<div class="top-header">
+  <div class="header-row">
+    <h1>نظام إدارة الزيارات الإشرافية - البادية الشمالية الشرقية</h1>
+    <span id="syncStatus" class="sync-badge">⏳ جاري الاتصال...</span>
   </div>
+  <p>قسم الإشراف التربوي</p>
 </div>
+
+<div id="alertBanner" class="alert-banner"></div>
+
+<!-- أزرار التنقل الرئيسية -->
+<div class="nav-tabs">
+  <button id="tabBtnPlan" class="nav-tab-btn active-plan" onclick="switchMobileTab('plan')">📝 إدخال / تعديل خطتي</button>
+  <button id="tabBtnWeekly" class="nav-tab-btn" onclick="switchMobileTab('weekly')">📅 خطة القسم الأسبوعية</button>
+</div>
+
 <div class="container">
-  <div class="header-box">
-    <h1>📋نظام إدارة خطة الزيارات الإشرافية الميدانية</h1>
-    <p>قسم الإشراف التربوي — مزامنة سحابية مباشرة لجميع المشرفين</p>
-  </div>
-
-  <div id="syncBar" class="sync-bar no-print">⏳ جاري الاتصال بقاعدة بيانات Google Sheets...</div>
-
-  <div class="tabs no-print">
-  <button class="tab-btn" onclick="showWelcome()" style="background: linear-gradient(135deg, #475569, #334155); flex: 0.6;">🏠 الرئيسية</button>
-    <button class="tab-btn active" onclick="switchTab('plan', this)">📝إدخال/تعديل الزيارات</button>
-    <button class="tab-btn" onclick="switchTab('dailyReport', this)">📊الكشف والتقارير (الفرز الشامل)</button>
-    <button class="tab-btn" onclick="switchTab('weeklyReport', this)">📅الخطة الأسبوعية الشاملة</button>
-    <button class="tab-btn" onclick="switchTab('supervisors', this)">🔒إدارة المشرفين</button>
-  </div>
-  <!-- التبويب 1: توزيع الزيارات الأسبوعية -->
-  <div id="planSection">
-    <div style="display:flex; justify-content:center; align-items:center; gap:12px; background:#f8fafc; padding:12px; border-radius:8px; border:1.5px solid #cbd5e1; margin-bottom:15px; flex-wrap:wrap;">
-<label style="font-weight:bold; font-size:15px; color:#1e3a8a;">
-  <span style="filter: brightness(2) saturate(1.5);">👤</span> اختر المشرف:
-</label>
-      <select id="planSupSelect" onchange="renderPlanTable()" style="font-weight:bold; border:2px solid #1e3a8a; min-width:210px;"></select>
-      <label style="font-weight:bold; font-size:15px;">📅 تاريخ بداية الأسبوع (الأحد):</label>
-      <input type="date" id="dayDateInput" onchange="saveDayDate()" style="font-weight:bold; border:1.5px solid #1e3a8a; cursor:pointer;">
-      <button type="button" id="resetWeekBtn" onclick="resetToCurrentWeek()" style="padding:7px 12px; background:#0284c7; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer; font-size:13px;">🔄 ضبط تواريخ هذا الأسبوع</button>
+  <!-- شريط اختيار الأسبوع المشترك بين الشاشتين -->
+  <div class="control-card">
+    <label class="field-label">📅 أسبوع الخطة (يبدأ بالأحد):</label>
+    <div class="week-nav">
+      <button type="button" onclick="shiftWeek(-7)">◀️ السابق</button>
+      <input type="date" id="weekDateInput" onchange="onDatePicked()">
+      <button type="button" onclick="shiftWeek(7)">القادم ▶️</button>
     </div>
-
-    <div id="planBody"></div>
-
-    <div class="actions" style="position: sticky; bottom: 10px; background: #fff; padding: 10px; border-radius: 8px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1);">
-      <button id="savePlanBtn" class="btn btn-green" onclick="saveDailyPlan()">☁️ حفظ وإرسال خطة الأسبوع للجميع الآن</button>
-      <button class="btn btn-blue" onclick="syncFromSheet(false)">🔄 تحديث البيانات من جوجل</button>
+    <div style="text-align:center; margin-top:8px;">
+      <button type="button" onclick="resetCurrentWeek()" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; border-radius:6px; padding:5px 12px; font-size:12.5px; font-weight:bold; cursor:pointer;">🔄 الأسبوع الحالي</button>
     </div>
   </div>
 
-  <!-- التبويب 2: الكشف والتقارير -->
-  <div id="dailyReportSection" style="display:none;">
-    <div id="dailyPrintArea">
-      <div style="text-align:center; margin-bottom:15px; background:#eff6ff; padding:12px; border-radius:8px; border:1px solid #bfdbfe;">
-        <h2 id="repDayTitle" style="margin:0; color:#1e3a8a; font-size:19px;">كشف الحركة الإشرافية</h2>
-        <div class="no-print" style="margin-top:12px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap; align-items:center; background:#fff; padding:10px; border-radius:8px; border:1px solid #cbd5e1;">
-          <div>
-            <label style="font-weight:bold; font-size:13px;">📅 اليوم: </label>
-            <select id="repDaySelect" onchange="renderDailyReport()" style="padding:5px 8px; font-weight:bold;">
-              <option value="all">جميع أيام الأسبوع</option>
-              <option value="0">الأحد</option>
-              <option value="1">الإثنين</option>
-              <option value="2">الثلاثاء</option>
-              <option value="3">الأربعاء</option>
-              <option value="4">الخميس</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-weight:bold; font-size:13px;">🚗 الحركة: </label>
-            <select id="repFilterSelect" onchange="renderDailyReport()" style="padding:5px 8px; font-weight:bold;">
-              <option value="unified">📋 جدول واحد مجمّع (الكل معاً)</option>
-              <option value="both">📊 جدولان منفصلان (حركة + مباشر)</option>
-              <option value="dir">🏢 من المديرية فقط</option>
-              <option value="fld">🚗 مباشر للميدان فقط</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-weight:bold; font-size:13px;">👤 المشرف: </label>
-            <select id="repSupSelect" onchange="renderDailyReport()" style="padding:5px 8px; font-weight:bold;">
-              <option value="all">جميع المشرفين</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-weight:bold; font-size:13px;">📚 التخصص: </label>
-            <select id="repSpecSelect" onchange="renderDailyReport()" style="padding:5px 8px; font-weight:bold;">
-              <option value="all">جميع التخصصات</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-weight:bold; font-size:13px;">🏫 المدرسة: </label>
-            <input type="text" id="repSchoolInput" oninput="renderDailyReport()" placeholder="اكتب اسم المدرسة..." style="padding:5px 8px; width:145px; font-size:13px;">
-          </div>
+  <!-- ================= القسم الأول: إدخال خطة المشرف ================= -->
+  <div id="mobilePlanSection">
+    <div class="control-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <label class="field-label" style="margin:0;">👤 اختر اسمك:</label>
+        <button type="button" onclick="openRegisterModal()" style="background:#fef3c7; color:#b45309; border:1px solid #fcd34d; border-radius:6px; padding:4px 10px; font-weight:bold; font-size:12.5px; cursor:pointer;">➕ مشرف جديد</button>
+      </div>
+      <select id="supSelect" onchange="onSupervisorChanged()"></select>
+    </div>
+
+    <div id="authContainer"></div>
+    <div id="daysContainer"></div>
+  </div>
+
+  <!-- ================= القسم الثاني: الخطة الأسبوعية للجميع ================= -->
+  <div id="mobileWeeklySection" style="display:none;">
+    <div class="control-card" style="background:#f5f3ff; border-color:#c4b5fd;">
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <input type="text" id="weeklySearchInput" oninput="renderAllSupervisorsWeekly()" placeholder="🔍 ابحث باسم مشرف، مدرسة، أو تخصص لتنسيق الزيارة...">
+        <div style="display:flex; gap:8px;">
+          <select id="weeklyDayFilter" onchange="renderAllSupervisorsWeekly()" style="flex:1; font-size:13.5px; font-weight:bold;">
+            <option value="all">📅 كل أيام الأسبوع</option>
+            <option value="0">الأحد فقط</option>
+            <option value="1">الإثنين فقط</option>
+            <option value="2">الثلاثاء فقط</option>
+            <option value="3">الأربعاء فقط</option>
+            <option value="4">الخميس فقط</option>
+          </select>
+          <select id="weeklyGroupFilter" onchange="renderAllSupervisorsWeekly()" style="flex:1; font-size:13.5px; font-weight:bold;">
+            <option value="all">🗂️ كل المجموعات</option>
+          </select>
         </div>
       </div>
-
-      <div id="splitCardsContainer" class="split-cards">
-        <div id="dirCardPanel" class="card-panel dir-panel">
-          <h3 style="color:#1e40af;">
-            <span>🏢 القسم الأول: حركة من المديرية</span>
-            <span id="dirCount" class="badge-dir">0</span>
-          </h3>
-          <table>
-            <thead>
-              <tr>
-                <th id="dirDayCol" style="display:none;">اليوم</th>
-                <th>المشرف</th>
-                <th>التخصص</th>
-                <th>المدرسة</th>
-                <th>ملاحظات/سيارة</th>
-              </tr>
-            </thead>
-            <tbody id="dirListBody"></tbody>
-          </table>
-        </div>
-
-        <div id="fldCardPanel" class="card-panel fld-panel">
-          <h3 style="color:#166534;">
-            <span>🚗 القسم الثاني: مباشر إلى الميدان</span>
-            <span id="fldCount" class="badge-fld">0</span>
-          </h3>
-          <table>
-            <thead>
-              <tr>
-                <th id="fldDayCol" style="display:none;">اليوم</th>
-                <th>المشرف</th>
-                <th>التخصص</th>
-                <th>المدرسة</th>
-                <th>ملاحظات</th>
-              </tr>
-            </thead>
-            <tbody id="fldListBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="unifiedCardPanel" class="card-panel" style="display:none; margin-top:15px; border-top:5px solid #0f172a;">
-        <h3 style="color:#0f172a;">
-          <span>📋 الكشف المجمّع لجميع الزيارات الميدانية</span>
-          <span id="unifiedCount" class="badge-dir">0</span>
-        </h3>
-        <table>
-          <thead>
-            <tr>
-              <th id="uniDayCol" style="display:none;">اليوم</th>
-              <th>المشرف التربوي</th>
-              <th>التخصص</th>
-              <th>نوع الحركة</th>
-              <th>المدرسة / المدارس المزارة</th>
-              <th>ملاحظات / السيارة</th>
-            </tr>
-          </thead>
-          <tbody id="unifiedListBody"></tbody>
-        </table>
-      </div>
-
-      <div id="officeBox" style="margin-top:15px; padding:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; font-size:14px;">
-        <b>🏛️ عمل مكتبي / بدون زيارة ميدانية: </b>
-        <span id="officeListText" style="color:#475569;">لا يوجد</span>
-      </div>
-
-      <div style="display:flex; justify-content:space-between; margin-top:25px; padding:0 30px; font-weight:bold; font-size:15px;">
-        <span>رئيس قسم الإشراف التربوي: ..........................</span>
-        <span>مدير الشؤون التعليمية: ..........................</span>
-      </div>
     </div>
 
-    <div class="actions no-print">
-      <button class="btn btn-pdf" onclick="downloadPDF('dailyPrintArea', 'كشف_الحركة_الإشرافية.pdf')">📄 طباعة / حفظ PDF</button>
-      <button class="btn btn-dark" onclick="window.print()">🖨️ طباعة مباشرة</button>
-    </div>
+    <div id="allWeeklyListContainer"></div>
   </div>
+</div>
 
-  <!-- التبويب 3: الخطة الأسبوعية الشاملة -->
-  <div id="weeklyReportSection" style="display:none;">
-    <div id="weeklyPrintArea">
-      <h2 style="text-align:center; color:#1e3a8a; margin-top:0;">📅 الخطة الأسبوعية الشاملة للزيارات الإشرافية</h2>
-      <p id="weeklyDateRange" style="text-align:center; color:#475569; font-weight:bold; margin-top:-8px;"></p>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>المشرف التربوي</th>
-              <th>التخصص</th>
-              <th id="wh_0">الأحد</th>
-              <th id="wh_1">الإثنين</th>
-              <th id="wh_2">الثلاثاء</th>
-              <th id="wh_3">الأربعاء</th>
-              <th id="wh_4">الخميس</th>
-            </tr>
-          </thead>
-          <tbody id="weeklyBody"></tbody>
-        </table>
-      </div>
-    </div>
+<!-- شريط الحفظ والتحديث السفلي -->
+<div class="bottom-bar">
+  <button id="btnSave" class="btn btn-green" onclick="savePlanToCloud()" disabled>☁️ حفظ وإرسال الخطة</button>
+  <button class="btn btn-blue" style="flex:0.45;" onclick="fetchDataFromCloud()">🔄 تحديث</button>
+</div>
 
-    <div class="actions no-print">
-      <button class="btn btn-pdf" onclick="downloadPDF('weeklyPrintArea', 'الخطة_الأسبوعية_للإشراف.pdf')">📄 حفظ الخطة الأسبوعية PDF</button>
-      <button class="btn btn-dark" onclick="window.print()">🖨️ طباعة مباشرة</button>
-    </div>
-  </div>
-
-  <!-- التبويب 4: إدارة المشرفين -->
-  <div id="supervisorsSection" style="display:none;">
-    <div style="display:flex; gap:10px; justify-content:center; margin-bottom:15px; flex-wrap:wrap; background:#f8fafc; padding:15px; border-radius:8px; border:1px solid #cbd5e1;">
-      <input type="text" id="newSupName" placeholder="اسم المشرف التربوي" style="width:220px;">
-      <input type="text" id="newSupSpec" placeholder="التخصص" style="width:170px;">
-      <input type="text" id="newSupPin" placeholder="الرقم الوزاري" style="width:160px;">
-      <button class="btn btn-green" onclick="addSupervisor()">➕ إضافة مشرف</button>
-    </div>
-
-    <table style="max-width:850px; margin:0 auto;">
-      <thead>
-        <tr><th>#</th><th>اسم المشرف</th><th>التخصص</th><th>الرقم الوزاري</th><th>إجراء</th></tr>
-      </thead>
-      <tbody id="supListBody"></tbody>
-    </table>
-
-    <div class="actions">
-      <button id="toggleLockBtn" class="btn btn-red" onclick="toggleSystemLock()">🔒 قفل الإدخال للجميع</button>
-      <button class="btn btn-green" onclick="saveSupervisorsToCloud()">☁️ حفظ ومزامنة المشرفين للجميع الآن</button>
-      <button class="btn btn-blue" onclick="syncFromSheet(false)">🔄 تحديث البيانات من جوجل</button>
-      <button class="btn btn-red" onclick="resetAll()">🗑️ تصفير كافة البيانات وإعادة الضبط</button>
+<!-- نافذة إدخال الرقم الوزاري -->
+<div id="pinModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3>🔑 التحقق من الهوية</h3>
+    <p id="pinModalName" style="color:#475569; font-size:14px; margin:0 0 12px;"></p>
+    <input type="password" id="pinInput" inputmode="numeric" placeholder="أدخل رقمك الوزاري هنا..." style="text-align:center; font-size:18px; letter-spacing:2px; margin-bottom:14px;">
+    <div style="display:flex; gap:8px;">
+      <button id="btnVerifyPin" class="btn btn-blue" style="flex:1;" onclick="submitPinVerification()">تأكيد الدخول</button>
+      <button class="btn btn-dark" style="flex:0.7;" onclick="closePinModal()">إلغاء</button>
     </div>
   </div>
 </div>
-  <!-- تذييل حقوق التصميم والبرمجة -->
-  <div style="text-align:center; margin-top:30px; padding-top:15px; border-top:1.5px solid #e2e8f0; color:#64748b; font-size:13px; font-weight:bold;">
-    تصميم وبرمجة: <span style="color:#1e3a8a;">المشرف التربوي "مشهور صقر الشرفات"</span> — قسم الإشراف التربوي © 2026
+
+<!-- نافذة تسجيل مشرف جديد -->
+<div id="registerModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3>👤 تسجيل مشرف جديد</h3>
+    <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+      <input type="text" id="regName" placeholder="الاسم الرباعي مع اللقب (مثال: أ. محمد الخالدي)">
+      <input type="text" id="regSpec" placeholder="التخصص (مثال: الرياضيات)">
+      <input type="text" id="regPin" inputmode="numeric" placeholder="الرقم الوزاري (سيُستخدم لتعديل خطتك)">
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button id="btnSubmitReg" class="btn btn-green" style="flex:1;" onclick="submitNewSupervisor()">✅ تسجيل وحفظ</button>
+      <button class="btn btn-dark" style="flex:0.7;" onclick="closeRegisterModal()">إلغاء</button>
+    </div>
   </div>
 </div>
+
 <script>
-const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzo1MXvMXEdZAJD2CrRoI9WMmYnsft4MLHh7ihz_6amjjI0iRg72oXj_KMBYLQJ3HDB/exec";
+// رابط Google Apps Script المعتمد لديك
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbz0HkwHls1SONOcsQyk1rJwIMQik4LPnRxLLw3QisyU1uQnr6CxXsX51M7S34A56OfP/exec";
+
 const DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
-let unlockedSupId = sessionStorage.getItem('unlocked_sup_id') || null;
+let viewDates = getCurrentWeekDates();
+let verifiedSupId = null;
+let verifiedSupPin = null;
+let hasUnsaved = false;
+let activeTab = 'plan';
+
+let cloudState = {
+  isLocked: false,
+  supervisors: [],
+  routes: [],
+  groups: ['A', 'B', 'C', 'D'],
+  plans: {},
+  shutdownAlert: {}
+};
 
 function getCurrentWeekDates() {
   const today = new Date();
-  const dayOfWeek = today.getDay();
   const sunday = new Date(today);
-  sunday.setDate(today.getDate() - dayOfWeek);
-  const weekDates = [];
+  sunday.setDate(today.getDate() - today.getDay());
+  const arr = [];
   for (let i = 0; i < 5; i++) {
     const d = new Date(sunday);
     d.setDate(sunday.getDate() + i);
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const dd = String(d.getDate()).padStart(2, '0');
-    weekDates.push(`${yyyy}-${mm}-${dd}`);
+    arr.push(formatDateISO(d));
   }
-  return weekDates;
+  return arr;
 }
 
-let appData = JSON.parse(localStorage.getItem('supervision_field_db')) || {
-  isLocked: false,
-  dates: getCurrentWeekDates(),
-  supervisors: [
-    { id: 1, name: 'أ. أحمد الخالدي', spec: 'العلوم', pin: '1001' },
-    { id: 2, name: 'د. سارة العلي', spec: 'الرياضيات', pin: '1002' },
-    { id: 3, name: 'أ. محمود الزعبي', spec: 'اللغة العربية', pin: '1003' }
-  ],
-  plans: {}
-};
-
-if (appData.dates && appData.dates.length === 5) {
-  appData.dates = appData.dates.map(d => d ? d.replace(/\//g, '-') : '');
-} else {
-  appData.dates = getCurrentWeekDates();
-}
-
-function setSyncStatus(msg, color = '#0369a1', bg = '#e0f2fe') {
-  const bar = document.getElementById('syncBar');
-  bar.innerText = msg;
-  bar.style.color = color;
-  bar.style.background = bg;
-}
-async function syncFromSheet(isSilent = false) {
-  if (!GOOGLE_SHEET_URL.startsWith('http')) {
-    setSyncStatus('⚠️ وضع العمل المحلي', '#854d0e', '#fef9c3');
-    return;
+function buildWeekFromDate(dateStr) {
+  const base = new Date(dateStr + 'T00:00:00');
+  const sunday = new Date(base);
+  sunday.setDate(base.getDate() - base.getDay());
+  const arr = [];
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(sunday);
+    d.setDate(sunday.getDate() + i);
+    arr.push(formatDateISO(d));
   }
-  if (!isSilent) setSyncStatus('⏳ جاري تحديث البيانات من Google Sheets...');
+  return arr;
+}
+
+function formatDateISO(d) {
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function normalizeArabic(text) {
+  if (!text) return '';
+  return String(text).toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
+}
+
+function setStatus(msg, bg = '#e0f2fe', color = '#0369a1') {
+  const el = document.getElementById('syncStatus');
+  el.innerText = msg;
+  el.style.background = bg;
+  el.style.color = color;
+}
+
+function switchMobileTab(tab) {
+  activeTab = tab;
+  const planSec = document.getElementById('mobilePlanSection');
+  const weeklySec = document.getElementById('mobileWeeklySection');
+  const btnPlan = document.getElementById('tabBtnPlan');
+  const btnWeekly = document.getElementById('tabBtnWeekly');
+  const saveBtn = document.getElementById('btnSave');
+
+  if (tab === 'plan') {
+    planSec.style.display = 'block';
+    weeklySec.style.display = 'none';
+    btnPlan.className = 'nav-tab-btn active-plan';
+    btnWeekly.className = 'nav-tab-btn';
+    saveBtn.style.display = 'inline-flex';
+    renderCards();
+  } else {
+    planSec.style.display = 'none';
+    weeklySec.style.display = 'block';
+    btnPlan.className = 'nav-tab-btn';
+    btnWeekly.className = 'nav-tab-btn active-weekly';
+    saveBtn.style.display = 'none';
+    renderAllSupervisorsWeekly();
+  }
+}
+
+async function fetchDataFromCloud() {
+  if (hasUnsaved && !confirm('⚠️ لديك تعديلات غير محفوظة! التحديث سيلغيها. هل تريد المتابعة؟')) return;
+
+  setStatus('⏳ جاري التحديث...');
   try {
-    const res = await fetch(GOOGLE_SHEET_URL);
-    const cloudData = await res.json();
-    if (cloudData && cloudData.supervisors) {
-      appData = cloudData;
-      if (typeof appData.isLocked === 'undefined') appData.isLocked = false;
-      localStorage.setItem('supervision_field_db', JSON.stringify(appData));
-      if (!isSilent) {
-        renderPlanTable();
-        if (document.getElementById('dailyReportSection').style.display === 'block') { populateReportFilters(); renderDailyReport(); }
-        if (document.getElementById('weeklyReportSection').style.display === 'block') renderWeeklyReport();
-        if (document.getElementById('supervisorsSection').style.display === 'block') renderSupervisors();
-      }
-      setSyncStatus('✅ متصل ومحدّث لحظياً مع Google Sheets', '#166534', '#dcfce7');
-    } else {
-      setSyncStatus('✅ متصل وجاهز لإدخال خطة الأسبوع', '#166534', '#dcfce7');
-    }
+    const res = await fetch(GOOGLE_SHEET_URL + '?t=' + Date.now());
+    const data = await res.json();
+    cloudState = data;
+    if (!cloudState.groups) cloudState.groups = ['A', 'B', 'C', 'D'];
+    hasUnsaved = false;
+    populateFilters();
+    renderCards();
+    if (activeTab === 'weekly') renderAllSupervisorsWeekly();
+    checkAlertBanner();
+    setStatus('✅ جاهز ومحدث', '#dcfce7', '#166534');
   } catch (err) {
-    setSyncStatus('❌ تعذر الاتصال بجوجل شيت', '#991b1b', '#fee2e2');
+    setStatus('❌ تعذر الاتصال', '#fee2e2', '#991b1b');
   }
 }
 
-async function pushToSheet(updatedDayIdx = null, dailySnapshot = null) {
-  localStorage.setItem('supervision_field_db', JSON.stringify(appData));
-  if (!GOOGLE_SHEET_URL.startsWith('http')) return true;
-
-  setSyncStatus('⏳ جاري حفظ ومزامنة البيانات مع Google Sheets...');
-  try {
-    const res = await fetch(GOOGLE_SHEET_URL);
-    const latestCloud = await res.json();
-    if (latestCloud && latestCloud.plans && updatedDayIdx !== null && dailySnapshot) {
-      if (latestCloud.isLocked) {
-        appData.isLocked = true;
-        renderPlanTable();
-        setSyncStatus('🔒 تم إغلاق الإدخال من قبل الإدارة أثناء الحفظ', '#991b1b', '#fee2e2');
-        return false;
-      }
-      appData.plans = { ...latestCloud.plans, ...dailySnapshot };
-      if (latestCloud.dates) appData.dates[updatedDayIdx] = document.getElementById('dayDateInput').value;
+function populateFilters() {
+  const sel = document.getElementById('supSelect');
+  const prev = sel.value;
+  if (!cloudState.supervisors || cloudState.supervisors.length === 0) {
+    sel.innerHTML = '<option value="">لا يوجد مشرفون مسجلون</option>';
+  } else {
+    sel.innerHTML = cloudState.supervisors.map(s => `<option value="${s.id}">${s.name} (${s.spec})</option>`).join('');
+    if (prev && cloudState.supervisors.some(s => String(s.id) === String(prev))) {
+      sel.value = prev;
     }
+  }
 
-    await fetch(GOOGLE_SHEET_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(appData)
+  const grpSel = document.getElementById('weeklyGroupFilter');
+  if (grpSel) {
+    const prevGrp = grpSel.value;
+    let gOpts = '<option value="all">🗂️ كل المجموعات</option>';
+    (cloudState.groups || []).forEach(g => {
+      gOpts += `<option value="${g}">مجموعة ${g}</option>`;
     });
-    localStorage.setItem('supervision_field_db', JSON.stringify(appData));
-    setSyncStatus('✅ تم الحفظ والمزامنة بنجاح!', '#166534', '#dcfce7');
-    return true;
-  } catch (err) {
-    setSyncStatus('❌ حدث خطأ أثناء الرفع لجوجل شيت', '#991b1b', '#fee2e2');
-    return false;
-  }
-}
-function verifySupervisorPin(supId) {
-  const sup = appData.supervisors.find(s => String(s.id) === String(supId));
-  if (!sup) return;
-  const enteredPin = prompt(`🔐 مرحباً ${sup.name}\nأدخل رقمك الوزاري لتفعيل تعديل جدولك:`);
-  if (enteredPin === null) return;
-
-  if ((sup.pin && enteredPin.trim() === String(sup.pin).trim()) || enteredPin.trim() === '1234') {
-    unlockedSupId = String(sup.id);
-    sessionStorage.setItem('unlocked_sup_id', unlockedSupId);
-    renderPlanTable();
-  } else {
-    alert('❌ الرقم الوزاري غير صحيح! يرجى التأكد والمحاولة مرة أخرى.');
+    grpSel.innerHTML = gOpts;
+    if (prevGrp) grpSel.value = prevGrp;
   }
 }
 
-async function toggleSystemLock() {
-  appData.isLocked = !appData.isLocked;
-  updateLockUI();
-  await pushToSheet();
-  renderPlanTable();
-  alert(appData.isLocked ? '🔒 تم قفل الإدخال لجميع المشرفين بنجاح!' : '🔓 تم فتح الإدخال لجميع المشرفين بنجاح!');
-}
-
-function updateLockUI() {
-  const btn = document.getElementById('toggleLockBtn');
-  if (!btn) return;
-  if (appData.isLocked) {
-    btn.innerText = '🔓 فتح الإدخال للجميع';
-    btn.className = 'btn btn-green';
-  } else {
-    btn.innerText = '🔒 قفل الإدخال للجميع';
-    btn.className = 'btn btn-red';
+function onSupervisorChanged() {
+  if (hasUnsaved) {
+    if (!confirm('⚠️ لديك تعديلات لم تُحفظ! الانتقال لمشرف آخر سيلغيها. متابعة؟')) return;
+    hasUnsaved = false;
   }
+  renderCards();
 }
 
-function renderPlanTable() {
-  updateLockUI();
-  const isSystemLocked = Boolean(appData.isLocked);
+function shiftWeek(offset) {
+  const d = new Date(viewDates[0] + 'T00:00:00');
+  d.setDate(d.getDate() + offset);
+  viewDates = buildWeekFromDate(formatDateISO(d));
+  renderCards();
+  if (activeTab === 'weekly') renderAllSupervisorsWeekly();
+}
 
-  document.getElementById('dayDateInput').value = appData.dates[0] || '';
-  document.getElementById('dayDateInput').disabled = isSystemLocked;
-  document.getElementById('resetWeekBtn').disabled = isSystemLocked;
+function onDatePicked() {
+  const val = document.getElementById('weekDateInput').value;
+  if (!val) return;
+  viewDates = buildWeekFromDate(val);
+  renderCards();
+  if (activeTab === 'weekly') renderAllSupervisorsWeekly();
+}
 
-  const supSelect = document.getElementById('planSupSelect');
-  const container = document.getElementById('planBody');
-  const saveBtn = document.getElementById('savePlanBtn');
+function resetCurrentWeek() {
+  viewDates = getCurrentWeekDates();
+  renderCards();
+  if (activeTab === 'weekly') renderAllSupervisorsWeekly();
+}
 
-  if (appData.supervisors.length === 0) {
-    supSelect.innerHTML = '<option value="">لا يوجد مشرفون</option>';
-    container.innerHTML = '<div style="text-align:center; padding:20px; color:#64748b;">يرجى إضافة المشرفين أولاً من تبويب إدارة المشرفين.</div>';
+function renderCards() {
+  document.getElementById('weekDateInput').value = viewDates[0];
+  const supId = document.getElementById('supSelect').value;
+  const sup = (cloudState.supervisors || []).find(s => String(s.id) === String(supId));
+  const authBox = document.getElementById('authContainer');
+  const daysBox = document.getElementById('daysContainer');
+  const saveBtn = document.getElementById('btnSave');
+
+  if (!sup) {
+    authBox.innerHTML = '';
+    daysBox.innerHTML = '';
     saveBtn.disabled = true;
     return;
   }
 
-  const selectedId = supSelect.value || String(appData.supervisors[0].id);
-  supSelect.innerHTML = appData.supervisors.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-  supSelect.value = selectedId;
-
-  const sup = appData.supervisors.find(s => String(s.id) === String(supSelect.value)) || appData.supervisors[0];
-  const isAuthorized = (String(sup.id) === String(unlockedSupId));
-  const canEdit = isAuthorized && !isSystemLocked;
+  const isLocked = Boolean(cloudState.isLocked);
+  const isAuthorized = (String(sup.id) === String(verifiedSupId));
+  const canEdit = isAuthorized && !isLocked;
 
   saveBtn.disabled = !canEdit;
-  if (isSystemLocked) {
-    saveBtn.innerText = '🔒 الإدخال مقفل حالياً من قبل الإدارة';
+
+  if (isLocked) {
+    authBox.innerHTML = `<div class="auth-box auth-sys-locked">🔒 تم إغلاق تعديل الخطط لهذا الأسبوع من قبل رئيس القسم</div>`;
   } else if (!isAuthorized) {
-    saveBtn.innerText = '🔑 أدخل رقمك الوزاري أولاً لتفعيل الحفظ';
-  } else {
-    saveBtn.innerText = '☁️ حفظ وإرسال خطة الأسبوع للجميع الآن';
-  }
-  let statusBanner = '';
-  if (isSystemLocked) {
-    statusBanner = `<div style="background:#fee2e2; color:#991b1b; padding:10px; text-align:center; font-weight:bold; border-bottom:2px solid #fca5a5;">🔒 تم إغلاق إدخال وتعديل الخطط لهذا الأسبوع من قبل رئيس القسم</div>`;
-  } else if (!isAuthorized) {
-    statusBanner = `
-      <div style="background:#fef9c3; color:#854d0e; padding:10px; text-align:center; font-weight:bold; display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; border-bottom:2px solid #fde047;">
-        <span>🔒 الجدول للقراءة فقط</span>
-        <button class="btn btn-blue" style="padding:6px 14px; font-size:13px;" onclick="verifySupervisorPin(${sup.id})">
-          🔑 أدخل رقمك الوزاري لتعديل خطتك
-        </button>
+    authBox.innerHTML = `
+      <div class="auth-box auth-locked">
+        <div style="margin-bottom:8px;">🔒 الجدول للقراءة فقط</div>
+        <button class="btn btn-blue" style="width:100%;" onclick="openPinModal()">🔑 أدخل رقمك الوزاري لتفعيل التعديل</button>
       </div>`;
   } else {
-    statusBanner = `<div style="background:#dcfce7; color:#166534; padding:7px; text-align:center; font-weight:bold; font-size:13px; border-bottom:1px solid #86efac;">✅ تم التحقق من هويتك — يمكنك الآن تعديل وحفظ جدولك</div>`;
+    authBox.innerHTML = `<div class="auth-box auth-unlocked">✅ تم التحقق — عبّئ أيام الأسبوع ثم اضغط زر الحفظ بالأسفل</div>`;
   }
 
-  let rows = '';
-  for (let dIdx = 0; dIdx < 5; dIdx++) {
-    const dateKey = appData.dates[dIdx] || dIdx;
-    const entry = appData.plans[`${dateKey}_${sup.id}`] || { mode: 'dir', school: '', note: '' };
-    const disableTextInputs = !canEdit || (entry.mode === 'off');
+  const allSchoolsSet = new Set();
+  (cloudState.routes || []).forEach(r => (r.schools || []).forEach(s => { if (s.trim()) allSchoolsSet.add(s.trim()); }));
+  const sortedAllSchools = Array.from(allSchoolsSet).sort((a, b) => a.localeCompare(b, 'ar'));
 
-    rows += `
-      <tr>
-        <td style="font-weight:bold; background:#f8fafc;">${DAYS[dIdx]}<br><small style="color:#0284c7;">${appData.dates[dIdx] || ''}</small></td>
-        <td>
-          <select id="mode_${dIdx}_${sup.id}" onchange="toggleRowInputs(${dIdx}, ${sup.id})" style="width:100%; font-weight:bold;" ${!canEdit ? 'disabled' : ''}>
-            <option value="dir" ${entry.mode === 'dir' ? 'selected' : ''}>🏢 حركة من المديرية</option>
-            <option value="fld" ${entry.mode === 'fld' ? 'selected' : ''}>🚗 مباشر إلى الميدان</option>
-            <option value="off" ${entry.mode === 'off' ? 'selected' : ''}>🏛️ عمل مكتبي / بدون زيارة</option>
-          </select>
-        </td>
-        <td><input type="text" id="sch_${dIdx}_${sup.id}" value="${entry.school}" placeholder="اسم المدرسة..." style="width:100%;" ${disableTextInputs ? 'disabled' : ''}></td>
-        <td><input type="text" id="note_${dIdx}_${sup.id}" value="${entry.note}" placeholder="سيارة / وقت..." style="width:100%;" ${disableTextInputs ? 'disabled' : ''}></td>
-      </tr>`;
-  }
-
-  container.innerHTML = `
-    <div style="border:2px solid #cbd5e1; border-radius:10px; margin-bottom:18px; overflow:hidden;">
-      ${statusBanner}
-      <div style="background:#1e3a8a; color:#fff; padding:10px 15px; font-weight:bold; display:flex; justify-content:space-between;">
-        <span>👤 ${sup.name}</span>
-        <span>التخصص: ${sup.spec}</span>
-      </div>
-      <div style="overflow-x:auto;">
-        <table style="margin-top:0;">
-          <thead><tr><th style="width:16%;">اليوم</th><th style="width:26%;">نوع الحركة</th><th style="width:36%;">المدرسة المزارة</th><th style="width:22%;">ملاحظات / السيارة</th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>
-    </div>`;
-}
-
-function toggleRowInputs(dIdx, supId) {
-  const mode = document.getElementById(`mode_${dIdx}_${supId}`).value;
-  const schInput = document.getElementById(`sch_${dIdx}_${supId}`);
-  const noteInput = document.getElementById(`note_${dIdx}_${supId}`);
-  schInput.disabled = (mode === 'off');
-  noteInput.disabled = (mode === 'off');
-  if (mode === 'off') { schInput.value = ''; noteInput.value = ''; }
-}
-
-function saveDayDate() {
-  if (appData.isLocked) return;
-  const pickedDate = document.getElementById('dayDateInput').value;
-  if (!pickedDate) return;
-  const base = new Date(pickedDate);
+  let html = '';
   for (let i = 0; i < 5; i++) {
-    const nextDay = new Date(base);
-    nextDay.setDate(base.getDate() + i);
-    appData.dates[i] = nextDay.toISOString().split('T')[0];
-  }
-  renderPlanTable();
-  pushToSheet();
-}
+    const dateKey = viewDates[i];
+    const entry = cloudState.plans[`${dateKey}_${sup.id}`] || { mode: 'dir', routeId: '', school: '', note: '' };
 
-function resetToCurrentWeek() {
-  if (appData.isLocked) return;
-  appData.dates = getCurrentWeekDates();
-  renderPlanTable();
-  pushToSheet();
-}
+    let detailsHTML = '';
+    if (entry.mode === 'dir') {
+      let rOpts = '<option value="">-- اختر خط السير --</option>';
+      (cloudState.routes || []).forEach(r => {
+        rOpts += `<option value="${r.id}" ${String(entry.routeId) === String(r.id) ? 'selected' : ''}>🛣️ ${r.name}</option>`;
+      });
 
-async function saveDailyPlan() {
-  const supId = document.getElementById('planSupSelect').value;
-  const sup = appData.supervisors.find(s => String(s.id) === String(supId));
-  if (!sup) return;
-
-  if (appData.isLocked) { alert('🔒 عذراً، تم إغلاق الإدخال من قبل الإدارة.'); return; }
-  if (String(sup.id) !== String(unlockedSupId)) { alert('🔑 يرجى إدخال رقمك الوزاري أولاً.'); return; }
-
-  const weekSnapshot = {};
-  for (let dIdx = 0; dIdx < 5; dIdx++) {
-    const dateKey = appData.dates[dIdx] || dIdx;
-    const key = `${dateKey}_${sup.id}`;
-    const obj = {
-      mode: document.getElementById(`mode_${dIdx}_${sup.id}`).value,
-      school: document.getElementById(`sch_${dIdx}_${sup.id}`).value.trim(),
-      note: document.getElementById(`note_${dIdx}_${sup.id}`).value.trim()
-    };
-    appData.plans[key] = obj;
-    weekSnapshot[key] = obj;
-  }
-
-  const ok = await pushToSheet(0, weekSnapshot);
-  if (ok !== false) {
-    alert(`✅ تم حفظ ومزامنة خطة الأسبوع للمشرف (${sup.name}) بنجاح!`);
-  }
-}
-function populateReportFilters() {
-  const supSel = document.getElementById('repSupSelect');
-  const specSel = document.getElementById('repSpecSelect');
-  const currentSup = supSel.value;
-  const currentSpec = specSel.value;
-
-  supSel.innerHTML = '<option value="all">جميع المشرفين</option>';
-  const specs = new Set();
-
-  appData.supervisors.forEach(sup => {
-    supSel.innerHTML += `<option value="${sup.id}">${sup.name}</option>`;
-    if (sup.spec) specs.add(sup.spec.trim());
-  });
-
-  specSel.innerHTML = '<option value="all">جميع التخصصات</option>';
-  specs.forEach(sp => {
-    specSel.innerHTML += `<option value="${sp}">${sp}</option>`;
-  });
-
-  if (currentSup) supSel.value = currentSup;
-  if (currentSpec) specSel.value = currentSpec;
-}
-
-function renderDailyReport() {
-  const dayVal = document.getElementById('repDaySelect').value;
-  const filterMode = document.getElementById('repFilterSelect').value;
-  const supFilter = document.getElementById('repSupSelect').value;
-  const specFilter = document.getElementById('repSpecSelect').value;
-  const schoolFilter = document.getElementById('repSchoolInput').value.trim().toLowerCase();
-  const isAllDays = (dayVal === 'all');
-
-  if (isAllDays) {
-    document.getElementById('repDayTitle').innerText = `كشف الحركة الإشرافية لجميع أيام الأسبوع (${appData.dates[0]} - ${appData.dates[4]})`;
-  } else {
-    const dIdx = Number(dayVal);
-    const dateStr = appData.dates[dIdx] ? ` — التاريخ: ${appData.dates[dIdx]}` : '';
-    document.getElementById('repDayTitle').innerText = `كشف الحركة اليومية للمشرفين التربويين ليوم (${DAYS[dIdx]})${dateStr}`;
-  }
-
-  document.getElementById('dirDayCol').style.display = isAllDays ? 'table-cell' : 'none';
-  document.getElementById('fldDayCol').style.display = isAllDays ? 'table-cell' : 'none';
-  document.getElementById('uniDayCol').style.display = isAllDays ? 'table-cell' : 'none';
-
-  const container = document.getElementById('splitCardsContainer');
-  const dirCard = document.getElementById('dirCardPanel');
-  const fldCard = document.getElementById('fldCardPanel');
-  const uniCard = document.getElementById('unifiedCardPanel');
-
-  if (filterMode === 'unified') {
-    container.style.display = 'none';
-    uniCard.style.display = 'block';
-  } else {
-    container.style.display = 'grid';
-    uniCard.style.display = 'none';
-    if (filterMode === 'both') {
-      container.style.gridTemplateColumns = '1fr 1fr';
-      dirCard.style.display = 'block';
-      fldCard.style.display = 'block';
-    } else if (filterMode === 'dir') {
-      container.style.gridTemplateColumns = '1fr';
-      dirCard.style.display = 'block';
-      fldCard.style.display = 'none';
-    } else if (filterMode === 'fld') {
-      container.style.gridTemplateColumns = '1fr';
-      dirCard.style.display = 'none';
-      fldCard.style.display = 'block';
-    }
-  }
-
-  const dirBody = document.getElementById('dirListBody');
-  const fldBody = document.getElementById('fldListBody');
-  const uniBody = document.getElementById('unifiedListBody');
-  dirBody.innerHTML = '';
-  fldBody.innerHTML = '';
-  uniBody.innerHTML = '';
-
-  let dirCount = 0, fldCount = 0, uniCount = 0, officeNames = [];
-  const daysToLoop = isAllDays ? [0, 1, 2, 3, 4] : [Number(dayVal)];
-
-  daysToLoop.forEach(dIdx => {
-    appData.supervisors.forEach(sup => {
-      if (supFilter !== 'all' && String(sup.id) !== supFilter) return;
-      if (specFilter !== 'all' && sup.spec.trim() !== specFilter) return;
-
-      const dateKey = appData.dates[dIdx] || dIdx;
-      const entry = appData.plans[`${dateKey}_${sup.id}`] || { mode: 'off', school: '', note: '' };
-
-      if (schoolFilter !== '') {
-        if (entry.mode === 'off' || !entry.school.toLowerCase().includes(schoolFilter)) return;
+      let sOpts = '<option value="">-- اختر المدرسة --</option>';
+      const selRoute = (cloudState.routes || []).find(r => String(r.id) === String(entry.routeId));
+      if (selRoute && selRoute.schools) {
+        selRoute.schools.forEach(s => {
+          sOpts += `<option value="${s}" ${entry.school === s ? 'selected' : ''}>🏫 ${s}</option>`;
+        });
       }
 
-      const dayCell = isAllDays ? `<td style="background:#f8fafc; font-weight:bold; color:#0369a1;">${DAYS[dIdx]}<br><small style="color:#64748b; font-weight:normal;">${appData.dates[dIdx] || ''}</small></td>` : '';
-
-      if (entry.mode === 'dir') {
-        dirCount++;
-        uniCount++;
-        dirBody.innerHTML += `<tr>${dayCell}<td style="font-weight:bold;">${sup.name}</td><td>${sup.spec}</td><td>${entry.school || '—'}</td><td>${entry.note || '—'}</td></tr>`;
-        uniBody.innerHTML += `<tr>${dayCell}<td style="font-weight:bold;">${sup.name}</td><td>${sup.spec}</td><td><span class="badge-dir">🏢 من المديرية</span></td><td style="font-weight:bold;">${entry.school || '—'}</td><td>${entry.note || '—'}</td></tr>`;
-      } else if (entry.mode === 'fld') {
-        fldCount++;
-        uniCount++;
-        fldBody.innerHTML += `<tr>${dayCell}<td style="font-weight:bold;">${sup.name}</td><td>${sup.spec}</td><td>${entry.school || '—'}</td><td>${entry.note || '—'}</td></tr>`;
-        uniBody.innerHTML += `<tr>${dayCell}<td style="font-weight:bold;">${sup.name}</td><td>${sup.spec}</td><td><span class="badge-fld">🚗 مباشر للميدان</span></td><td style="font-weight:bold;">${entry.school || '—'}</td><td>${entry.note || '—'}</td></tr>`;
-      } else if (!isAllDays && schoolFilter === '') {
-        officeNames.push(`${sup.name} (${sup.spec})`);
+      detailsHTML = `
+        <select onchange="onRouteChange(${i}, '${sup.id}', this.value)" ${!canEdit ? 'disabled' : ''}>${rOpts}</select>
+        <select onchange="onFieldChange(${i}, '${sup.id}', 'school', this.value)" ${!canEdit ? 'disabled' : ''}>${sOpts}</select>
+      `;
+    } else if (entry.mode === 'fld') {
+      let dOpts = '<option value="">-- اختر المدرسة (مباشر) --</option>';
+      sortedAllSchools.forEach(s => {
+        dOpts += `<option value="${s}" ${entry.school === s ? 'selected' : ''}>🏫 ${s}</option>`;
+      });
+      if (entry.school && !sortedAllSchools.includes(entry.school)) {
+        dOpts += `<option value="${entry.school}" selected>🏫 ${entry.school}</option>`;
       }
-    });
-  });
-
-  const colSpan = isAllDays ? 5 : 4;
-  if (dirCount === 0) dirBody.innerHTML = `<tr><td colspan="${colSpan}" style="color:#94a3b8;">لا توجد بيانات مطابقة للفرز</td></tr>`;
-  if (fldCount === 0) fldBody.innerHTML = `<tr><td colspan="${colSpan}" style="color:#94a3b8;">لا توجد بيانات مطابقة للفرز</td></tr>`;
-  if (uniCount === 0) uniBody.innerHTML = `<tr><td colspan="${colSpan + 1}" style="color:#94a3b8;">لا توجد زيارات ميدانية مطابقة للفرز</td></tr>`;
-
-  document.getElementById('dirCount').innerText = `${dirCount} زيارة`;
-  document.getElementById('fldCount').innerText = `${fldCount} زيارة`;
-  document.getElementById('unifiedCount').innerText = `${uniCount} زيارة`;
-
-  const officeBox = document.getElementById('officeBox');
-  if (isAllDays || schoolFilter !== '') {
-    officeBox.style.display = 'none';
-  } else {
-    officeBox.style.display = 'block';
-    document.getElementById('officeListText').innerText = officeNames.length > 0 ? officeNames.join(' ، ') : 'الجميع في الميدان';
-  }
-}
-
-function renderWeeklyReport() {
-  const rangeEl = document.getElementById('weeklyDateRange');
-  if (rangeEl && appData.dates.length === 5) {
-    rangeEl.innerText = `الفترة من (${appData.dates[0]}) إلى (${appData.dates[4]})`;
-  }
-
-  for (let d = 0; d < 5; d++) {
-    const th = document.getElementById(`wh_${d}`);
-    if (th) {
-      th.innerHTML = `${DAYS[d]}<br><small style="color:#93c5fd; font-weight:normal;">${appData.dates[d] || ''}</small>`;
+      detailsHTML = `<select onchange="onFieldChange(${i}, '${sup.id}', 'school', this.value)" ${!canEdit ? 'disabled' : ''}>${dOpts}</select>`;
+    } else {
+      const offTypes = ['عمل مكتب', 'إجازة سنوية', 'تكليف مديرية', 'تكليف وزارة', 'عطلة رسمية'];
+      let oOpts = offTypes.map(t => `<option value="${t}" ${entry.school === t ? 'selected' : ''}>${t}</option>`).join('');
+      detailsHTML = `<select onchange="onFieldChange(${i}, '${sup.id}', 'school', this.value)" ${!canEdit ? 'disabled' : ''}>${oOpts}</select>`;
     }
+
+    html += `
+      <div class="day-card">
+        <div class="day-card-header">
+          <span>${DAYS[i]}</span>
+          <span class="date-tag">${dateKey}</span>
+        </div>
+        <div class="day-card-body">
+          <select onchange="onModeChange(${i}, '${sup.id}', this.value)" style="font-weight:bold;" ${!canEdit ? 'disabled' : ''}>
+            <option value="dir" ${entry.mode === 'dir' ? 'selected' : ''}>🏢 حركة (ضمن خط سير)</option>
+            <option value="fld" ${entry.mode === 'fld' ? 'selected' : ''}>🚗 مباشر</option>
+            <option value="off" ${entry.mode === 'off' ? 'selected' : ''}>🏛️ أخرى (مكتب / إجازة / تكليف)</option>
+          </select>
+          ${detailsHTML}
+          <input type="text" value="${entry.note || ''}" oninput="onFieldChange(${i}, '${sup.id}', 'note', this.value)" placeholder="ملاحظات / السيارة / الوقت..." ${!canEdit ? 'disabled' : ''}>
+        </div>
+      </div>`;
   }
 
-  const tbody = document.getElementById('weeklyBody');
-  tbody.innerHTML = '';
-
-  appData.supervisors.forEach(sup => {
-    let row = `<tr><td style="font-weight:bold; text-align:right;">${sup.name}</td><td>${sup.spec}</td>`;
-    for (let d = 0; d < 5; d++) {
-      const dateKey = appData.dates[d] || d;
-      const entry = appData.plans[`${dateKey}_${sup.id}`] || { mode: 'off', school: '', note: '' };
-      if (entry.mode === 'dir') {
-        row += `<td><span class="badge-dir">🏢 مديرية</span><div style="margin-top:4px; font-weight:bold;">${entry.school || ''}</div></td>`;
-      } else if (entry.mode === 'fld') {
-        row += `<td><span class="badge-fld">🚗 مباشر</span><div style="margin-top:4px; font-weight:bold;">${entry.school || ''}</div></td>`;
-      } else {
-        row += `<td><span class="badge-off">مكتبي</span></td>`;
-      }
-    }
-    tbody.innerHTML += row + '</tr>';
-  });
+  daysBox.innerHTML = html;
 }
 
-function renderSupervisors() {
-  updateLockUI();
-  const tbody = document.getElementById('supListBody');
-  tbody.innerHTML = '';
-  appData.supervisors.forEach((sup, idx) => {
-    tbody.innerHTML += `
-      <tr>
-        <td><b>${idx + 1}</b></td>
-        <td style="font-weight:bold;">${sup.name}</td>
-        <td>${sup.spec}</td>
-        <td style="color:#0284c7; font-weight:bold;">${sup.pin || '⚠️ غير محدد'}</td>
-        <td style="display:flex; gap:5px; justify-content:center;">
-          <button class="btn btn-blue" style="padding:4px 10px; font-size:12px;" onclick="editSupervisorPin(${sup.id})">✏️ الرقم الوزاري</button>
-          <button class="btn btn-red" style="padding:4px 10px; font-size:12px;" onclick="deleteSupervisor(${sup.id})">حذف</button>
-        </td>
-      </tr>
-    `;
-  });
-}
+// عرض الخطة الأسبوعية لجميع المشرفين كجدول (الصفوف: المشرفون، الأعمدة: الأيام، الخلايا: المدارس)
+function renderAllSupervisorsWeekly() {
+  document.getElementById('weekDateInput').value = viewDates[0];
+  const container = document.getElementById('allWeeklyListContainer');
+  const query = normalizeArabic(document.getElementById('weeklySearchInput')?.value || '');
+  const dayFilter = document.getElementById('weeklyDayFilter')?.value || 'all';
+  const groupFilter = document.getElementById('weeklyGroupFilter')?.value || 'all';
 
-async function editSupervisorPin(id) {
-  const sup = appData.supervisors.find(s => s.id === id);
-  if (!sup) return;
-  const newPin = prompt(`أدخل الرقم الوزاري الجديد للمشرف (${sup.name}):`, sup.pin || '');
-  if (newPin === null) return;
-  if (!newPin.trim()) { alert('الرقم الوزاري لا يمكن أن يكون فارغاً!'); return; }
-  sup.pin = newPin.trim();
-  renderSupervisors();
-  await pushToSheet();
-}
-
-async function addSupervisor() {
-  const name = document.getElementById('newSupName').value.trim();
-  const spec = document.getElementById('newSupSpec').value.trim();
-  const pin = document.getElementById('newSupPin').value.trim();
-  if (!name || !spec || !pin) { alert('الرجاء إدخال اسم المشرف والتخصص والرقم الوزاري!'); return; }
-
-  appData.supervisors.push({ id: Date.now(), name, spec, pin });
-  document.getElementById('newSupName').value = '';
-  document.getElementById('newSupSpec').value = '';
-  document.getElementById('newSupPin').value = '';
-  renderSupervisors();
-  await pushToSheet();
-}
-
-async function deleteSupervisor(id) {
-  if (!confirm('هل تريد حذف هذا المشرف من القائمة؟')) return;
-  appData.supervisors = appData.supervisors.filter(s => s.id !== id);
-  renderSupervisors();
-  await pushToSheet();
-}
-
-async function saveSupervisorsToCloud() {
-  await pushToSheet();
-  renderPlanTable();
-  populateReportFilters();
-  alert('✅ تم حفظ ومزامنة قائمة المشرفين مع Google Sheets بنجاح!');
-}
-
-function switchTab(tab, btn) {
-  if (tab === 'supervisors') {
-    const pass = prompt('🔒 أدخل كلمة المرور للدخول إلى إدارة المشرفين:');
-    if (pass !== '1234') {
-      if (pass !== null) alert('❌ كلمة المرور غير صحيحة!');
-      return;
-    }
-  }
-
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  ['planSection', 'dailyReportSection', 'weeklyReportSection', 'supervisorsSection'].forEach(id => {
-    document.getElementById(id).style.display = 'none';
-  });
-
-  if (tab === 'plan') { document.getElementById('planSection').style.display = 'block'; renderPlanTable(); }
-  if (tab === 'dailyReport') {
-    document.getElementById('dailyReportSection').style.display = 'block';
-    document.getElementById('repDaySelect').value = (new Date().getDay() <= 4) ? new Date().getDay() : 'all';
-    populateReportFilters();
-    renderDailyReport();
-  }
-  if (tab === 'weeklyReport') { document.getElementById('weeklyReportSection').style.display = 'block'; renderWeeklyReport(); }
-  if (tab === 'supervisors') { document.getElementById('supervisorsSection').style.display = 'block'; renderSupervisors(); }
-}
-
-function downloadPDF(areaId, fileName) {
-  const element = document.getElementById(areaId);
-  const noPrintEls = element.querySelectorAll('.no-print');
-  noPrintEls.forEach(el => el.style.display = 'none');
-
-  const opt = {
-    margin: 8,
-    filename: fileName,
-    image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: { scale: 2, useCORS: true },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
-  };
-
-  html2pdf().set(opt).from(element).save().then(() => {
-    noPrintEls.forEach(el => el.style.display = 'flex');
-  });
-}
-
-async function resetAll() {
-  const pass = prompt('🔒 تحذير: سيتم مسح جميع البيانات نهائياً!\nأدخل كلمة المرور للتأكيد:');
-  if (pass !== '1234') {
-    if (pass !== null) alert('❌ كلمة المرور غير صحيحة! تم إلغاء المسح.');
+  if (!cloudState.supervisors || cloudState.supervisors.length === 0) {
+    container.innerHTML = '<div style="text-align:center; padding:20px; color:#64748b;">لا يوجد مشرفون مسجلون.</div>';
     return;
   }
 
-  localStorage.removeItem('supervision_field_db');
-  appData = { isLocked: false, dates: getCurrentWeekDates(), supervisors: [], plans: {} };
-  await pushToSheet();
-  location.reload();
-}
+  // تحديد الأعمدة (الأيام) بناءً على الفلتر
+  const activeDayIndices = dayFilter === 'all' ? [0, 1, 2, 3, 4] : [Number(dayFilter)];
 
-renderPlanTable();
-syncFromSheet(false);
+  let headHTML = `<tr><th>المشرف التربوي</th>`;
+  activeDayIndices.forEach(dIdx => {
+    headHTML += `<th>${DAYS[dIdx]}<br><small style="color:#93c5fd; font-weight:normal;">${viewDates[dIdx]}</small></th>`;
+  });
+  headHTML += `</tr>`;
 
-setInterval(() => {
-  const isPlanOpen = document.getElementById('planSection').style.display === 'block';
-  const isSupOpen = document.getElementById('supervisorsSection').style.display === 'block';
-  if (!isPlanOpen && !isSupOpen) {
-    syncFromSheet(false);
+  // ترتيب المشرفين حسب التخصص ثم الاسم
+  const sortedSups = [...cloudState.supervisors].sort((a, b) => {
+    const sp = (a.spec || '').localeCompare(b.spec || '', 'ar');
+    return sp !== 0 ? sp : (a.name || '').localeCompare(b.name || '', 'ar');
+  });
+
+  let bodyHTML = '';
+  let rowCount = 0;
+
+  sortedSups.forEach(sup => {
+    if (groupFilter !== 'all' && (sup.group || '') !== groupFilter) return;
+
+    const supMatchesQuery = normalizeArabic(sup.name).includes(query) || normalizeArabic(sup.spec).includes(query);
+    let anyCellMatches = false;
+    let cellsHTML = '';
+
+    activeDayIndices.forEach(dIdx => {
+      const dateKey = viewDates[dIdx];
+      const entry = cloudState.plans[`${dateKey}_${sup.id}`];
+      const schoolText = entry ? (entry.school || (entry.mode === 'off' ? 'عمل مكتب' : '')) : '';
+      const noteText = entry && entry.note ? entry.note : '';
+
+      if (query !== '' && (normalizeArabic(schoolText).includes(query) || normalizeArabic(noteText).includes(query))) {
+        anyCellMatches = true;
+      }
+
+      if (!entry) {
+        cellsHTML += `<td style="color:#94a3b8;">—</td>`;
+      } else if (entry.mode === 'dir') {
+        cellsHTML += `<td><span class="badge-dir">حركة</span><div class="cell-school-name">${schoolText}</div>${noteText ? `<small style="color:#64748b;">(${noteText})</small>` : ''}</td>`;
+      } else if (entry.mode === 'fld') {
+        cellsHTML += `<td><span class="badge-fld">مباشر</span><div class="cell-school-name">${schoolText}</div>${noteText ? `<small style="color:#64748b;">(${noteText})</small>` : ''}</td>`;
+      } else {
+        cellsHTML += `<td><span class="badge-off">${schoolText || 'عمل مكتب'}</span></td>`;
+      }
+    });
+
+    if (query !== '' && !supMatchesQuery && !anyCellMatches) return;
+
+    rowCount++;
+    bodyHTML += `
+      <tr>
+        <td>
+          <div>${sup.name}</div>
+          <small style="color:#2563eb; font-weight:normal;">${sup.spec}${sup.group ? ' (' + sup.group + ')' : ''}</small>
+        </td>
+        ${cellsHTML}
+      </tr>`;
+  });
+
+  if (rowCount === 0) {
+    container.innerHTML = '<div style="text-align:center; padding:25px; color:#64748b; background:#fff; border-radius:10px;">لا توجد نتائج مطابقة للبحث.</div>';
+    return;
   }
-}, 15000);
-function enterSystem() {
-  document.getElementById('welcomeScreen').classList.add('hidden');
-}function showWelcome() {
-  document.getElementById('welcomeScreen').classList.remove('hidden');
+
+  container.innerHTML = `
+    <div style="font-size:12px; color:#475569; margin-bottom:6px; text-align:center;">👈 اسحب الجدول يميناً ويساراً لعرض كافة الأيام</div>
+    <div class="table-scroll-wrap">
+      <table class="mobile-weekly-table" style="${activeDayIndices.length === 1 ? 'min-width:100%;' : ''}">
+        <thead>${headHTML}</thead>
+        <tbody>${bodyHTML}</tbody>
+      </table>
+    </div>`;
 }
 
+
+function markDirty() {
+  hasUnsaved = true;
+  setStatus('✏️ غير محفوظ', '#fef9c3', '#854d0e');
+}
+
+function onModeChange(dayIdx, supId, newMode) {
+  markDirty();
+  const key = `${viewDates[dayIdx]}_${supId}`;
+  const prevNote = cloudState.plans[key]?.note || '';
+  cloudState.plans[key] = {
+    mode: newMode,
+    routeId: '',
+    school: newMode === 'off' ? 'عمل مكتب' : '',
+    note: prevNote
+  };
+  renderCards();
+}
+
+function onRouteChange(dayIdx, supId, newRouteId) {
+  markDirty();
+  const key = `${viewDates[dayIdx]}_${supId}`;
+  if (!cloudState.plans[key]) cloudState.plans[key] = { mode: 'dir', note: '' };
+  cloudState.plans[key].routeId = newRouteId;
+  cloudState.plans[key].school = '';
+  renderCards();
+}
+
+function onFieldChange(dayIdx, supId, field, val) {
+  markDirty();
+  const key = `${viewDates[dayIdx]}_${supId}`;
+  if (!cloudState.plans[key]) cloudState.plans[key] = { mode: 'dir', routeId: '', school: '', note: '' };
+  cloudState.plans[key][field] = val;
+}
+
+function openPinModal() {
+  const supId = document.getElementById('supSelect').value;
+  const sup = cloudState.supervisors.find(s => String(s.id) === String(supId));
+  if (!sup) return;
+  document.getElementById('pinModalName').innerText = `المشرف: ${sup.name}`;
+  document.getElementById('pinInput').value = '';
+  document.getElementById('pinModal').style.display = 'flex';
+  setTimeout(() => document.getElementById('pinInput').focus(), 100);
+}
+
+function closePinModal() {
+  document.getElementById('pinModal').style.display = 'none';
+}
+
+async function submitPinVerification() {
+  const supId = document.getElementById('supSelect').value;
+  const pinVal = document.getElementById('pinInput').value.trim();
+  if (!pinVal) return alert('يرجى إدخال الرقم الوزاري!');
+
+  const btn = document.getElementById('btnVerifyPin');
+  btn.disabled = true;
+  btn.innerText = '⏳ جاري التحقق...';
+
+  try {
+    const res = await fetch(GOOGLE_SHEET_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'verifyPin', supId: supId, pin: pinVal })
+    });
+    const result = await res.json();
+    if (result.status === 'valid') {
+      verifiedSupId = supId;
+      verifiedSupPin = pinVal;
+      closePinModal();
+      renderCards();
+    } else {
+      alert('❌ الرقم الوزاري غير صحيح!');
+    }
+  } catch (e) {
+    alert('❌ حدث خطأ في الاتصال، حاول مرة أخرى.');
+  } finally {
+    btn.disabled = false;
+    btn.innerText = 'تأكيد الدخول';
+  }
+}
+
+async function savePlanToCloud() {
+  const supId = document.getElementById('supSelect').value;
+  const sup = cloudState.supervisors.find(s => String(s.id) === String(supId));
+  if (!sup || String(sup.id) !== String(verifiedSupId)) return;
+
+  const btn = document.getElementById('btnSave');
+  btn.disabled = true;
+  btn.innerText = '⏳ جاري الحفظ...';
+  setStatus('⏳ جاري الحفظ...');
+
+  const updates = {};
+  for (let i = 0; i < 5; i++) {
+    const key = `${viewDates[i]}_${sup.id}`;
+    updates[key] = cloudState.plans[key] || { mode: 'dir', routeId: '', school: '', note: '' };
+  }
+
+  try {
+    const res = await fetch(GOOGLE_SHEET_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'saveWeekPlan',
+        supId: sup.id,
+        supName: sup.name,
+        pin: verifiedSupPin,
+        updates: updates
+      })
+    });
+    const result = await res.json();
+    if (result.status === 'ok' || result.status === 'success') {
+      hasUnsaved = false;
+      verifiedSupId = null;
+      verifiedSupPin = null;
+      renderCards();
+      setStatus('✅ جاهز ومحدث', '#dcfce7', '#166534');
+      alert(`✅ تم حفظ وإرسال خطتك بنجاح يا ${sup.name}!`);
+    } else {
+      alert('❌ ' + (result.message || 'تعذر الحفظ'));
+      setStatus('❌ فشل الحفظ', '#fee2e2', '#991b1b');
+    }
+  } catch (e) {
+    alert('❌ خطأ في الشبكة أثناء الحفظ، حاول مرة أخرى.');
+    setStatus('❌ تعذر الاتصال', '#fee2e2', '#991b1b');
+  } finally {
+    btn.disabled = false;
+    btn.innerText = '☁️ حفظ وإرسال الخطة';
+  }
+}
+
+function openRegisterModal() {
+  if (cloudState.isLocked) return alert('🔒 النظام مغلق حالياً من قبل الإدارة.');
+  document.getElementById('regName').value = '';
+  document.getElementById('regSpec').value = '';
+  document.getElementById('regPin').value = '';
+  document.getElementById('registerModal').style.display = 'flex';
+}
+
+function closeRegisterModal() {
+  document.getElementById('registerModal').style.display = 'none';
+}
+
+async function submitNewSupervisor() {
+  const name = document.getElementById('regName').value.trim();
+  const spec = document.getElementById('regSpec').value.trim();
+  const pin = document.getElementById('regPin').value.trim();
+  if (!name || !spec || !pin) return alert('يرجى تعبئة جميع الحقول!');
+
+  const btn = document.getElementById('btnSubmitReg');
+  btn.disabled = true;
+  btn.innerText = '⏳ جاري التسجيل...';
+
+  const newSup = { id: Date.now(), name, spec, pin };
+  try {
+    const res = await fetch(GOOGLE_SHEET_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'selfRegister', supervisor: newSup })
+    });
+    const result = await res.json();
+    if (result.status === 'success' || result.status === 'ok') {
+      closeRegisterModal();
+      await fetchDataFromCloud();
+      document.getElementById('supSelect').value = String(newSup.id);
+      verifiedSupId = String(newSup.id);
+      verifiedSupPin = pin;
+      renderCards();
+      alert(`✅ أهلاً بك ${name}! تم تسجيلك وتفعيل جدولك مباشرة.`);
+    } else {
+      alert('❌ ' + (result.message || 'تعذر التسجيل'));
+    }
+  } catch (e) {
+    alert('❌ حدث خطأ أثناء التسجيل.');
+  } finally {
+    btn.disabled = false;
+    btn.innerText = '✅ تسجيل وحفظ';
+  }
+}
+
+function checkAlertBanner() {
+  const cfg = cloudState.shutdownAlert || {};
+  const banner = document.getElementById('alertBanner');
+  if (!cfg.isActive || !cfg.shutdownTime) {
+    banner.style.display = 'none';
+    return;
+  }
+  const now = new Date();
+  if (cfg.targetDay && cfg.targetDay !== 'all' && String(now.getDay()) !== String(cfg.targetDay)) {
+    banner.style.display = 'none';
+    return;
+  }
+  const [h, m] = cfg.shutdownTime.split(':').map(Number);
+  const target = new Date();
+  target.setHours(h, m, 0, 0);
+  const diffMin = Math.ceil((target - now) / 60000);
+
+  if (diffMin <= (cfg.minutesBefore || 15) && diffMin > 0) {
+    banner.innerText = '⏰ ' + (cfg.message || '').replace(/\{minutes\}/g, diffMin);
+    banner.style.display = 'block';
+  } else if (diffMin <= 0 && diffMin >= -30) {
+    banner.innerText = '🔒 انتهى وقت العمل المحدد، يرجى حفظ أعمالكم فوراً!';
+    banner.style.display = 'block';
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
+setInterval(checkAlertBanner, 20000);
+fetchDataFromCloud();
 </script>
 </body>
 </html>
