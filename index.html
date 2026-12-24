@@ -393,7 +393,7 @@
 <!-- شريط الحفظ والتحديث السفلي -->
 <div class="bottom-bar">
   <button id="btnSave" class="btn btn-green" onclick="savePlanToCloud()" disabled>☁️ حفظ وإرسال الخطة</button>
-  <button class="btn btn-blue" style="flex:0.45;" onclick="fetchDataFromCloud()">🔄 تحديث</button>
+  <button id="btnRefresh" class="btn btn-blue" style="flex:0.55;" onclick="fetchDataFromCloud()">🔄 تحديث</button>
 </div>
 
 <!-- نافذة إدخال الرقم الوزاري -->
@@ -518,7 +518,13 @@ function switchMobileTab(tab) {
 async function fetchDataFromCloud() {
   if (hasUnsaved && !confirm('⚠️ لديك تعديلات غير محفوظة! التحديث سيلغيها. هل تريد المتابعة؟')) return;
 
+  const btnRef = document.getElementById('btnRefresh');
+  if (btnRef) {
+    btnRef.disabled = true;
+    btnRef.innerText = '⏳ جاري التحديث...';
+  }
   setStatus('⏳ جاري التحديث...');
+
   try {
     const res = await fetch(GOOGLE_SHEET_URL + '?t=' + Date.now());
     const data = await res.json();
@@ -532,8 +538,14 @@ async function fetchDataFromCloud() {
     setStatus('✅ جاهز ومحدث', '#dcfce7', '#166534');
   } catch (err) {
     setStatus('❌ تعذر الاتصال', '#fee2e2', '#991b1b');
+  } finally {
+    if (btnRef) {
+      btnRef.disabled = false;
+      btnRef.innerText = '🔄 تحديث';
+    }
   }
 }
+
 
 function populateFilters() {
   const sel = document.getElementById('supSelect');
@@ -629,10 +641,13 @@ function renderCards() {
   let html = '';
   for (let i = 0; i < 5; i++) {
     const dateKey = viewDates[i];
-    const entry = cloudState.plans[`${dateKey}_${sup.id}`] || { mode: 'dir', routeId: '', school: '', note: '' };
+    const entry = cloudState.plans[`${dateKey}_${sup.id}`] || { mode: '', routeId: '', school: '', note: '' };
 
     let detailsHTML = '';
-    if (entry.mode === 'dir') {
+    if (!entry.mode) {
+      detailsHTML = '';
+    } else if (entry.mode === 'dir') {
+
       let rOpts = '<option value="">-- اختر خط السير --</option>';
       (cloudState.routes || []).forEach(r => {
         rOpts += `<option value="${r.id}" ${String(entry.routeId) === String(r.id) ? 'selected' : ''}>🛣️ ${r.name}</option>`;
@@ -673,6 +688,7 @@ function renderCards() {
         </div>
         <div class="day-card-body">
           <select onchange="onModeChange(${i}, '${sup.id}', this.value)" style="font-weight:bold;" ${!canEdit ? 'disabled' : ''}>
+            <option value="" ${!entry.mode ? 'selected' : ''}>-- اختر نوع الحركة (فارغ) --</option>
             <option value="dir" ${entry.mode === 'dir' ? 'selected' : ''}>🏢 حركة (ضمن خط سير)</option>
             <option value="fld" ${entry.mode === 'fld' ? 'selected' : ''}>🚗 مباشر</option>
             <option value="off" ${entry.mode === 'off' ? 'selected' : ''}>🏛️ أخرى (مكتب / إجازة / تكليف)</option>
@@ -734,7 +750,7 @@ function renderAllSupervisorsWeekly() {
         anyCellMatches = true;
       }
 
-      if (!entry) {
+      if (!entry || !entry.mode) {
         cellsHTML += `<td style="color:#94a3b8;">—</td>`;
       } else if (entry.mode === 'dir') {
         cellsHTML += `<td><span class="badge-dir">حركة</span><div class="cell-school-name">${schoolText}</div>${noteText ? `<small style="color:#64748b;">(${noteText})</small>` : ''}</td>`;
@@ -743,6 +759,7 @@ function renderAllSupervisorsWeekly() {
       } else {
         cellsHTML += `<td><span class="badge-off">${schoolText || 'عمل مكتب'}</span></td>`;
       }
+
     });
 
     if (query !== '' && !supMatchesQuery && !anyCellMatches) return;
@@ -867,7 +884,7 @@ async function savePlanToCloud() {
   const updates = {};
   for (let i = 0; i < 5; i++) {
     const key = `${viewDates[i]}_${sup.id}`;
-    updates[key] = cloudState.plans[key] || { mode: 'dir', routeId: '', school: '', note: '' };
+    updates[key] = cloudState.plans[key] || { mode: '', routeId: '', school: '', note: '' };
   }
 
   try {
