@@ -397,6 +397,10 @@
       </div>
     </div>
 
+    <div style="margin-bottom:10px; text-align:center;">
+      <button type="button" class="btn btn-dark" style="width:100%; background:#0f172a; box-shadow:0 3px 8px rgba(0,0,0,0.2);" onclick="printMobileWeeklyReport()">🖨️ معاينة وطباعة / حفظ PDF</button>
+    </div>
+
     <div id="allWeeklyListContainer"></div>
   </div>
 </div>
@@ -791,7 +795,7 @@ function renderAllSupervisorsWeekly() {
       <tr>
         <td>
           <div>${sup.name}</div>
-          <small style="color:#2563eb; font-weight:normal;">${sup.spec}${sup.group ? ' (' + sup.group + ')' : ''}</small>
+          <small style="color:#2563eb; font-weight:normal;">${sup.spec}${sup.group ? ' <span class="no-print" style="color:#cbd5e1;">(' + sup.group + ')</span>' : ''}</small>
         </td>
         ${cellsHTML}
       </tr>`;
@@ -1016,6 +1020,79 @@ function checkAlertBanner() {
   } else {
     banner.style.display = 'none';
   }
+}
+
+function printMobileWeeklyReport() {
+  const tableWrap = document.querySelector('#allWeeklyListContainer .table-scroll-wrap');
+  if (!tableWrap) {
+    alert('⚠️ لا توجد بيانات معروضة للطباعة حالياً!');
+    return;
+  }
+
+  const clone = tableWrap.cloneNode(true);
+  clone.querySelectorAll('.no-print').forEach(el => el.remove());
+
+  const dateRangeText = `خطة الزيارات الإشرافية الأسبوعية — الفترة من (${viewDates[0]}) إلى (${viewDates[4]})`;
+
+  // استخدام المعاينة الداخلية لضمان عملها 100% على متصفحات الهواتف دون حظر النوافذ المنبثقة
+  const oldOverlay = document.getElementById('mobilePrintOverlay');
+  if (oldOverlay) oldOverlay.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'mobilePrintOverlay';
+  overlay.style.cssText = 'position:fixed; inset:0; background:#fff; z-index:999999; display:flex; flex-direction:column; direction:rtl; font-family:Segoe UI, Tahoma, sans-serif;';
+
+  overlay.innerHTML = `
+    <div class="no-print-bar" style="background:#0f172a; color:#fff; padding:10px; text-align:center; display:flex; justify-content:center; gap:10px; box-shadow:0 4px 12px rgba(0,0,0,0.3); flex-shrink:0;">
+      <button id="btnMobileDoPrint" style="background:#16a34a; color:#fff; border:none; padding:9px 18px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:14px;">🖨️ تأكيد الطباعة / PDF</button>
+      <button id="btnMobileClosePrint" style="background:#dc2626; color:#fff; border:none; padding:9px 18px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:14px;">✖ إغلاق المعاينة</button>
+    </div>
+    <div id="mobilePrintBody" style="flex:1; overflow-y:auto; padding:12px; background:#fff;">
+      <div style="text-align:center; border-bottom:2px solid #0f172a; padding-bottom:6px; margin-bottom:10px; font-weight:bold; font-size:12px; line-height:1.5;">
+        <div>المملكة الأردنية الهاشمية — وزارة التربية والتعليم وتنمية الموارد البشرية</div>
+        <div>مديرية التربية والتعليم لمنطقة البادية الشمالية الشرقية — قسم الإشراف التربوي</div>
+      </div>
+      <h3 style="text-align:center; color:#1e3a8a; font-size:14px; margin:4px 0 10px;">${dateRangeText}</h3>
+      ${clone.innerHTML}
+      <div style="display:flex; justify-content:space-between; margin-top:25px; padding:0 15px; font-weight:bold; font-size:12px;">
+        <span>رئيس قسم الإشراف التربوي: ......................</span>
+        <span>مدير الشؤون التعليمية: ......................</span>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  const printCSS = document.createElement('style');
+  printCSS.id = 'mobilePrintDynamicCSS';
+  printCSS.innerHTML = `
+    #mobilePrintOverlay .table-scroll-wrap { border: none !important; box-shadow: none !important; }
+    #mobilePrintOverlay table { width: 100% !important; table-layout: fixed !important; border-collapse: collapse; }
+    #mobilePrintOverlay th, #mobilePrintOverlay td { border: 1px solid #334155 !important; padding: 5px 3px !important; font-size: 10.5px !important; position: static !important; }
+    #mobilePrintOverlay th { background: #1e3a8a !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #mobilePrintOverlay .badge-dir, #mobilePrintOverlay .badge-fld { display: none !important; }
+    #mobilePrintOverlay .badge-off { background: none !important; color: #000 !important; font-weight: bold; }
+    @media print {
+      @page { size: A4 landscape; margin: 6mm; }
+      body > *:not(#mobilePrintOverlay) { display: none !important; }
+      .no-print-bar { display: none !important; }
+      #mobilePrintOverlay { position: static !important; display: block !important; }
+      #mobilePrintBody { overflow: visible !important; padding: 0 !important; }
+      tr { page-break-inside: avoid; }
+    }
+  `;
+  document.head.appendChild(printCSS);
+
+  const closeOverlay = () => {
+    overlay.remove();
+    printCSS.remove();
+  };
+
+  document.getElementById('btnMobileClosePrint').onclick = closeOverlay;
+  document.getElementById('btnMobileDoPrint').onclick = () => {
+    window.print();
+    closeOverlay();
+  };
 }
 
 setInterval(checkAlertBanner, 20000);
