@@ -174,58 +174,68 @@
   }
   .day-card-body { padding: 11px; display: flex; flex-direction: column; gap: 9px; }
 
-  /* تنسيق الجدول الأسبوعي المتجاوب للهاتف مع تثبيت عمود المشرف */
+  /* تنسيق الجدول الأسبوعي ليحتوي عرض شاشة الهاتف بالكامل دون تمرير */
   .table-scroll-wrap {
-    overflow-x: auto;
+    width: 100%;
     background: #fff;
     border-radius: 10px;
     border: 1.5px solid #cbd5e1;
     box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    overflow: hidden;
   }
   .mobile-weekly-table {
     width: 100%;
-    min-width: 680px;
+    table-layout: fixed;
     border-collapse: collapse;
     text-align: center;
-    font-size: 12.5px;
+    font-size: 9.5px;
   }
   .mobile-weekly-table th,
   .mobile-weekly-table td {
     border: 1px solid #cbd5e1;
-    padding: 7px 5px;
+    padding: 4px 2px;
     vertical-align: middle;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    line-height: 1.25;
   }
   .mobile-weekly-table th {
     background: #1e3a8a;
     color: #fff;
     font-weight: bold;
-    position: sticky;
-    top: 0;
-    z-index: 5;
+    font-size: 9.5px;
+  }
+  .mobile-weekly-table th small {
+    font-size: 7.5px !important;
+    display: block;
   }
   .mobile-weekly-table th:first-child,
   .mobile-weekly-table td:first-child {
-    position: sticky;
-    right: 0;
+    width: 22% !important;
     background: #f8fafc;
     font-weight: bold;
     color: #0f172a;
-    min-width: 135px;
-    max-width: 150px;
     text-align: right;
-    z-index: 4;
-    border-left: 2px solid #94a3b8;
+    padding-right: 4px;
+    border-left: 1.5px solid #94a3b8;
   }
   .mobile-weekly-table th:first-child {
     background: #0f172a;
     color: #fff;
-    z-index: 6;
+    text-align: center;
+  }
+  .mobile-weekly-table .badge-dir,
+  .mobile-weekly-table .badge-fld,
+  .mobile-weekly-table .badge-off {
+    padding: 1px 3px !important;
+    font-size: 8px !important;
+    display: inline-block;
+    margin-bottom: 1px;
   }
   .cell-school-name {
     font-weight: bold;
     color: #1e293b;
-    margin-top: 3px;
-    line-height: 1.3;
+    line-height: 1.2;
   }
 
   /* تنسيق بطاقات الخطة الأسبوعية للجميع */
@@ -379,9 +389,10 @@
             <option value="3">الأربعاء فقط</option>
             <option value="4">الخميس فقط</option>
           </select>
-          <select id="weeklyGroupFilter" onchange="renderAllSupervisorsWeekly()" style="flex:1; font-size:13.5px; font-weight:bold;">
-            <option value="all">🗂️ كل المجموعات</option>
-          </select>
+        <div style="background:#fff; border:1.5px solid #94a3b8; border-radius:8px; padding:7px 10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-weight:bold; font-size:13px; color:#5b21b6;">🗂️ المجموعات:</span>
+          <div id="weeklyGroupCheckboxes" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;"></div>
+        </div>
         </div>
       </div>
     </div>
@@ -559,15 +570,22 @@ function populateFilters() {
     }
   }
 
-  const grpSel = document.getElementById('weeklyGroupFilter');
-  if (grpSel) {
-    const prevGrp = grpSel.value;
-    let gOpts = '<option value="all">🗂️ كل المجموعات</option>';
+  const grpBox = document.getElementById('weeklyGroupCheckboxes');
+  if (grpBox) {
+    const prevChecked = Array.from(grpBox.querySelectorAll('input:checked')).map(cb => cb.value);
+    const hasPrev = grpBox.children.length > 0;
+    let html = '';
     (cloudState.groups || []).forEach(g => {
-      gOpts += `<option value="${g}">مجموعة ${g}</option>`;
+      const checked = (!hasPrev || prevChecked.includes(g)) ? 'checked' : '';
+      html += `<label style="font-size:13.5px; font-weight:bold; cursor:pointer; display:inline-flex; align-items:center; gap:4px; color:#1e3a8a;">
+        <input type="checkbox" value="${g}" ${checked} onchange="renderAllSupervisorsWeekly()" style="width:16px; height:16px; cursor:pointer;"> ${g}
+      </label>`;
     });
-    grpSel.innerHTML = gOpts;
-    if (prevGrp) grpSel.value = prevGrp;
+    const noneChecked = (!hasPrev || prevChecked.includes('none')) ? 'checked' : '';
+    html += `<label style="font-size:13px; color:#475569; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+      <input type="checkbox" value="none" ${noneChecked} onchange="renderAllSupervisorsWeekly()" style="width:16px; height:16px; cursor:pointer;"> بدون
+    </label>`;
+    grpBox.innerHTML = html;
   }
 }
 
@@ -708,7 +726,8 @@ function renderAllSupervisorsWeekly() {
   const container = document.getElementById('allWeeklyListContainer');
   const query = normalizeArabic(document.getElementById('weeklySearchInput')?.value || '');
   const dayFilter = document.getElementById('weeklyDayFilter')?.value || 'all';
-  const groupFilter = document.getElementById('weeklyGroupFilter')?.value || 'all';
+  const grpBox = document.getElementById('weeklyGroupCheckboxes');
+  const selectedGroups = grpBox ? Array.from(grpBox.querySelectorAll('input:checked')).map(cb => cb.value) : null;
 
   if (!cloudState.supervisors || cloudState.supervisors.length === 0) {
     container.innerHTML = '<div style="text-align:center; padding:20px; color:#64748b;">لا يوجد مشرفون مسجلون.</div>';
@@ -734,7 +753,10 @@ function renderAllSupervisorsWeekly() {
   let rowCount = 0;
 
   sortedSups.forEach(sup => {
-    if (groupFilter !== 'all' && (sup.group || '') !== groupFilter) return;
+    if (selectedGroups !== null) {
+      const supGrpKey = sup.group ? sup.group : 'none';
+      if (!selectedGroups.includes(supGrpKey)) return;
+    }
 
     const supMatchesQuery = normalizeArabic(sup.name).includes(query) || normalizeArabic(sup.spec).includes(query);
     let anyCellMatches = false;
@@ -781,9 +803,8 @@ function renderAllSupervisorsWeekly() {
   }
 
   container.innerHTML = `
-    <div style="font-size:12px; color:#475569; margin-bottom:6px; text-align:center;">👈 اسحب الجدول يميناً ويساراً لعرض كافة الأيام</div>
     <div class="table-scroll-wrap">
-      <table class="mobile-weekly-table" style="${activeDayIndices.length === 1 ? 'min-width:100%;' : ''}">
+      <table class="mobile-weekly-table">
         <thead>${headHTML}</thead>
         <tbody>${bodyHTML}</tbody>
       </table>
