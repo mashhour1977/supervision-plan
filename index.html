@@ -869,33 +869,18 @@ async function submitPinVerification() {
   const pinVal = document.getElementById('pinInput').value.trim();
   if (!pinVal) return alert('يرجى إدخال الرقم الوزاري!');
 
-  const btn = document.getElementById('btnVerifyPin');
-  btn.disabled = true;
-  btn.innerText = '⏳ جاري التحقق...';
+  const sup = (cloudState.supervisors || []).find(s => String(s.id) === String(supId));
+  if (!sup) return;
 
-  try {
-    const res = await fetch(GOOGLE_SHEET_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'verifyPin', supId: supId, pin: pinVal })
-    });
-    const result = await res.json();
-    if (result.status === 'valid') {
-      verifiedSupId = supId;
-      verifiedSupPin = pinVal;
-      closePinModal();
-      renderCards();
-    } else {
-      alert('❌ الرقم الوزاري غير صحيح!');
-    }
-  } catch (e) {
-    alert('❌ حدث خطأ في الاتصال، حاول مرة أخرى.');
-  } finally {
-    btn.disabled = false;
-    btn.innerText = 'تأكيد الدخول';
+  if (sup.pin && String(sup.pin).trim() === pinVal) {
+    verifiedSupId = String(sup.id);
+    verifiedSupPin = pinVal;
+    closePinModal();
+    renderCards();
+  } else {
+    alert('❌ الرقم الوزاري غير صحيح! يرجى التأكد والمحاولة مرة أخرى.');
   }
 }
-
 async function savePlanToCloud() {
   const supId = document.getElementById('supSelect').value;
   const sup = cloudState.supervisors.find(s => String(s.id) === String(supId));
@@ -1094,8 +1079,8 @@ function printMobileWeeklyReport() {
     closeOverlay();
   };
 }
-
 setInterval(checkAlertBanner, 20000);
+setInterval(() => { if (!hasUnsaved && activeTab === 'weekly') fetchDataFromCloud(); }, 60000);
 fetchDataFromCloud();
 </script>
 </body>
