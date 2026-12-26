@@ -4,9 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>بوابة المشرفين التربويين - البادية الشمالية الشرقية</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1e3a8a">
- <style>
+<style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: 'Segoe UI', Tahoma, sans-serif;
@@ -427,6 +425,42 @@
 </div>
 
 <!-- نافذة تسجيل مشرف جديد -->
+<!-- نافذة التعديل السريع للخلية من خطة القسم الأسبوعية -->
+<div id="quickCellModal" class="modal-overlay">
+  <div class="modal-box" style="border-top: 6px solid #7c3aed;">
+    <h3 id="qcmTitle" style="margin-bottom:4px;">✏️ تعديل زيارة اليوم</h3>
+    <p id="qcmSubtitle" style="color:#475569; font-size:13px; font-weight:bold; margin:0 0 12px;"></p>
+
+    <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+      <select id="qcmMode" onchange="renderQcmDetails(false)" style="font-weight:bold;">
+        <option value="dir">🏢 حركة (ضمن خط سير)</option>
+        <option value="fld">🚗 مباشر</option>
+        <option value="off">🏛️ أخرى (مكتب / إجازة / تكليف)</option>
+      </select>
+      <div id="qcmDetailsBox" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <input type="text" id="qcmNote" placeholder="ملاحظات / السيارة / الوقت...">
+    </div>
+
+    <div style="display:flex; gap:8px;">
+      <button id="btnQcmSave" class="btn btn-green" style="flex:1.3;" onclick="saveQuickCellEdit()">☁️ حفظ وتحديث</button>
+      <button class="btn btn-dark" style="flex:0.7;" onclick="closeQuickCellModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة التحقق السريع بالرقم الوزاري عند النقر على خلية في الجدول -->
+<div id="quickPinModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3>🔑 التحقق لتعديل الخلية</h3>
+    <p id="qpmSupName" style="color:#475569; font-size:14px; margin:0 0 12px;"></p>
+    <input type="password" id="qpmPinInput" inputmode="numeric" placeholder="أدخل رقمك الوزاري هنا..." style="text-align:center; font-size:18px; letter-spacing:2px; margin-bottom:14px;">
+    <div style="display:flex; gap:8px;">
+      <button id="btnQpmVerify" class="btn btn-blue" style="flex:1;" onclick="confirmQuickCellPin()">تأكيد</button>
+      <button class="btn btn-dark" style="flex:0.7;" onclick="closeQuickPinModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <div id="registerModal" class="modal-overlay">
   <div class="modal-box">
     <h3>👤 تسجيل مشرف جديد</h3>
@@ -778,14 +812,16 @@ function renderAllSupervisorsWeekly() {
         anyCellMatches = true;
       }
 
+      const tapAttr = `onclick="onWeeklyCellTap('${sup.id}', '${dateKey}', '${DAYS[dIdx]}')" style="cursor:pointer;"`;
+
       if (!entry || !entry.mode) {
-        cellsHTML += `<td style="color:#94a3b8;">—</td>`;
+        cellsHTML += `<td ${tapAttr}><span style="color:#94a3b8;">—</span></td>`;
       } else if (entry.mode === 'dir') {
-        cellsHTML += `<td><span class="badge-dir">حركة</span><div class="cell-school-name">${schoolText}</div>${noteText ? `<small style="color:#64748b;">(${noteText})</small>` : ''}</td>`;
+        cellsHTML += `<td ${tapAttr}><span class="badge-dir">حركة</span><div class="cell-school-name">${schoolText}</div>${noteText ? `<small style="color:#64748b;">(${noteText})</small>` : ''}</td>`;
       } else if (entry.mode === 'fld') {
-        cellsHTML += `<td><span class="badge-fld">مباشر</span><div class="cell-school-name">${schoolText}</div>${noteText ? `<small style="color:#64748b;">(${noteText})</small>` : ''}</td>`;
+        cellsHTML += `<td ${tapAttr}><span class="badge-fld">مباشر</span><div class="cell-school-name">${schoolText}</div>${noteText ? `<small style="color:#64748b;">(${noteText})</small>` : ''}</td>`;
       } else {
-        cellsHTML += `<td><span class="badge-off">${schoolText || 'عمل مكتب'}</span></td>`;
+        cellsHTML += `<td ${tapAttr}><span class="badge-off">${schoolText || 'عمل مكتب'}</span></td>`;
       }
 
     });
@@ -1084,6 +1120,204 @@ function printMobileWeeklyReport() {
 setInterval(checkAlertBanner, 20000);
 setInterval(() => { if (!hasUnsaved && activeTab === 'weekly') fetchDataFromCloud(); }, 60000);
 fetchDataFromCloud();
+let pendingCellEdit = null; // لتخزين بيانات الخلية التي نقر عليها المشرف
+
+function onWeeklyCellTap(supId, dateKey, dayName) {
+  if (cloudState.isLocked) {
+    alert('🔒 النظام مغلق حالياً من قبل رئيس القسم ولا يمكن التعديل.');
+    return;
+  }
+
+  const sup = (cloudState.supervisors || []).find(s => String(s.id) === String(supId));
+  if (!sup) return;
+
+  pendingCellEdit = { supId: String(sup.id), dateKey, dayName };
+
+  // إذا كان المشرف قد تحقق من هويته مسبقاً في نفس الجلسة، افتح نافذة التعديل مباشرة
+  if (String(verifiedSupId) === String(sup.id) && verifiedSupPin) {
+    openQuickCellModal();
+  } else {
+    document.getElementById('qpmSupName').innerText = `المشرف: ${sup.name} (${dayName} - ${dateKey})`;
+    document.getElementById('qpmPinInput').value = '';
+    document.getElementById('quickPinModal').style.display = 'flex';
+    setTimeout(() => document.getElementById('qpmPinInput').focus(), 100);
+  }
+}
+
+function closeQuickPinModal() {
+  document.getElementById('quickPinModal').style.display = 'none';
+}
+
+async function confirmQuickCellPin() {
+  if (!pendingCellEdit) return;
+  const pinVal = document.getElementById('qpmPinInput').value.trim();
+  if (!pinVal) return alert('يرجى إدخال الرقم الوزاري!');
+
+  const btn = document.getElementById('btnQpmVerify');
+  btn.disabled = true;
+  btn.innerText = '⏳ جاري التحقق...';
+
+  try {
+    const res = await fetch(GOOGLE_SHEET_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'verifyPin', supId: pendingCellEdit.supId, pin: pinVal })
+    });
+    const result = await res.json();
+    if (result.status === 'valid') {
+      verifiedSupId = pendingCellEdit.supId;
+      verifiedSupPin = pinVal;
+      closeQuickPinModal();
+      openQuickCellModal();
+    } else {
+      alert('❌ الرقم الوزاري غير صحيح! لا يمكنك تعديل خطة مشرف آخر.');
+    }
+  } catch (e) {
+    alert('❌ حدث خطأ في الاتصال، حاول مرة أخرى.');
+  } finally {
+    btn.disabled = false;
+    btn.innerText = 'تأكيد';
+  }
+}
+
+function openQuickCellModal() {
+  if (!pendingCellEdit) return;
+  const { supId, dateKey, dayName } = pendingCellEdit;
+  const sup = cloudState.supervisors.find(s => String(s.id) === String(supId));
+  if (!sup) return;
+
+  const entry = cloudState.plans[`${dateKey}_${sup.id}`] || { mode: 'fld', routeId: '', school: '', note: '' };
+
+  document.getElementById('qcmTitle').innerText = `✏️ تعديل زيارة (${dayName})`;
+  document.getElementById('qcmSubtitle').innerText = `👤 ${sup.name} | 📅 ${dateKey}`;
+  document.getElementById('qcmMode').value = entry.mode || 'fld';
+  document.getElementById('qcmNote').value = entry.note || '';
+
+  renderQcmDetails(true);
+  document.getElementById('quickCellModal').style.display = 'flex';
+}
+
+function closeQuickCellModal() {
+  document.getElementById('quickCellModal').style.display = 'none';
+}
+
+function renderQcmDetails(keepCurrent = false) {
+  if (!pendingCellEdit) return;
+  const { supId, dateKey } = pendingCellEdit;
+  const entry = cloudState.plans[`${dateKey}_${supId}`] || {};
+  const mode = document.getElementById('qcmMode').value;
+  const box = document.getElementById('qcmDetailsBox');
+
+  const savedRoute = keepCurrent ? (entry.routeId || '') : '';
+  const savedSchool = keepCurrent ? (entry.school || '') : '';
+
+  if (mode === 'dir') {
+    let rOpts = '<option value="">-- اختر خط السير --</option>';
+    (cloudState.routes || []).forEach(r => {
+      rOpts += `<option value="${r.id}" ${String(savedRoute) === String(r.id) ? 'selected' : ''}>🛣️ ${r.name}</option>`;
+    });
+
+    box.innerHTML = `
+      <select id="qcmRoute" onchange="updateQcmRouteSchools('')">${rOpts}</select>
+      <select id="qcmSchool"><option value="">-- اختر المدرسة --</option></select>
+    `;
+    updateQcmRouteSchools(savedSchool);
+  } else if (mode === 'fld') {
+    const allSchoolsSet = new Set();
+    (cloudState.routes || []).forEach(r => (r.schools || []).forEach(s => { if (s.trim()) allSchoolsSet.add(s.trim()); }));
+    const sorted = Array.from(allSchoolsSet).sort((a, b) => a.localeCompare(b, 'ar'));
+
+    let dOpts = '<option value="">-- اختر المدرسة (مباشر) --</option>';
+    sorted.forEach(s => {
+      dOpts += `<option value="${s}" ${savedSchool === s ? 'selected' : ''}>🏫 ${s}</option>`;
+    });
+    if (savedSchool && !sorted.includes(savedSchool)) {
+      dOpts += `<option value="${savedSchool}" selected>🏫 ${savedSchool}</option>`;
+    }
+    box.innerHTML = `<select id="qcmSchool">${dOpts}</select>`;
+  } else {
+    const offTypes = ['عمل مكتب', 'إجازة سنوية', 'تكليف مديرية', 'تكليف وزارة', 'عطلة رسمية'];
+    const oOpts = offTypes.map(t => `<option value="${t}" ${savedSchool === t ? 'selected' : ''}>${t}</option>`).join('');
+    box.innerHTML = `<select id="qcmSchool">${oOpts}</select>`;
+  }
+}
+
+function updateQcmRouteSchools(preselect = '') {
+  const rSel = document.getElementById('qcmRoute');
+  const sSel = document.getElementById('qcmSchool');
+  if (!rSel || !sSel) return;
+
+  const route = (cloudState.routes || []).find(r => String(r.id) === String(rSel.value));
+  let sOpts = '<option value="">-- اختر المدرسة --</option>';
+  if (route && route.schools) {
+    route.schools.forEach(s => {
+      sOpts += `<option value="${s}" ${preselect === s ? 'selected' : ''}>🏫 ${s}</option>`;
+    });
+  }
+  sSel.innerHTML = sOpts;
+}
+
+async function saveQuickCellEdit() {
+  if (!pendingCellEdit) return;
+  const { supId, dateKey, dayName } = pendingCellEdit;
+  const sup = cloudState.supervisors.find(s => String(s.id) === String(supId));
+  if (!sup) return;
+
+  const mode = document.getElementById('qcmMode').value;
+  const routeId = document.getElementById('qcmRoute')?.value || '';
+  const school = document.getElementById('qcmSchool')?.value.trim() || '';
+  const note = document.getElementById('qcmNote')?.value.trim() || '';
+
+  if ((mode === 'dir' || mode === 'fld') && !school) {
+    alert('⚠️ يرجى اختيار المدرسة أولاً!');
+    return;
+  }
+
+  const btn = document.getElementById('btnQcmSave');
+  btn.disabled = true;
+  btn.innerText = '⏳ جاري الحفظ...';
+  setStatus('⏳ جاري الحفظ...');
+
+  // تحديث الخلية محلياً وإرسال كامل الأسبوع للسحابة كما يتطلب السكربت
+  cloudState.plans[`${dateKey}_${sup.id}`] = { mode, routeId, school, note };
+
+  const weekDays = buildWeekFromDate(dateKey);
+  const updates = {};
+  weekDays.forEach(d => {
+    const k = `${d}_${sup.id}`;
+    updates[k] = cloudState.plans[k] || { mode: '', routeId: '', school: '', note: '' };
+  });
+
+  try {
+    const res = await fetch(GOOGLE_SHEET_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'saveWeekPlan',
+        supId: sup.id,
+        supName: sup.name,
+        pin: verifiedSupPin,
+        updates: updates
+      })
+    });
+    const result = await res.json();
+    if (result.status === 'ok' || result.status === 'success') {
+      closeQuickCellModal();
+      renderAllSupervisorsWeekly();
+      setStatus('✅ جاهز ومحدث', '#dcfce7', '#166534');
+      alert(`✅ تم تعديل زيارة يوم ${dayName} إلى (${school}) وحفظها بنجاح!`);
+    } else {
+      alert('❌ ' + (result.message || 'تعذر الحفظ'));
+      setStatus('❌ فشل الحفظ', '#fee2e2', '#991b1b');
+    }
+  } catch (e) {
+    alert('❌ خطأ في الشبكة أثناء الحفظ، حاول مرة أخرى.');
+    setStatus('❌ تعذر الاتصال', '#fee2e2', '#991b1b');
+  } finally {
+    btn.disabled = false;
+    btn.innerText = '☁️ حفظ وتحديث';
+  }
+}
 </script>
 </body>
 </html>
