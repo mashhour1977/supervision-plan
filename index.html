@@ -254,13 +254,24 @@
     text-align: center;
   }
   .mobile-weekly-table .badge-dir,
-  .mobile-weekly-table .badge-fld,
+  .mobile-weekly-table .badge-fld {
+    background: transparent !important;
+    border: none !important;
+    color: #94a3b8 !important;
+    padding: 0 !important;
+    font-size: 8px !important;
+    font-weight: normal !important;
+    display: block;
+    line-height: 1.1;
+    margin-bottom: 1px;
+  }
   .mobile-weekly-table .badge-off {
     padding: 1px 3px !important;
     font-size: 8px !important;
     display: inline-block;
     margin-bottom: 1px;
   }
+
   .cell-school-name {
     font-weight: bold;
     color: #1e293b;
@@ -376,7 +387,7 @@
 <!-- أزرار التنقل الرئيسية -->
 <div class="nav-tabs">
   <button id="tabBtnPlan" class="nav-tab-btn active-plan" onclick="switchMobileTab('plan')">📝 إدخال / تعديل خطتي</button>
-  <button id="tabBtnWeekly" class="nav-tab-btn" onclick="switchMobileTab('weekly')">📅 خطة القسم الأسبوعية</button>
+  <button id="tabBtnWeekly" class="nav-tab-btn" onclick="switchMobileTab('weekly')">📅 خلاصة الزيارات</button>
 </div>
 
 <div class="container">
@@ -613,6 +624,13 @@ async function fetchDataFromCloud() {
     const data = await res.json();
     cloudState = data;
     if (!cloudState.groups) cloudState.groups = ['A', 'B', 'C', 'D'];
+    if (cloudState.plans) {
+      Object.keys(cloudState.plans).forEach(k => {
+        if (cloudState.plans[k] && cloudState.plans[k].school === 'عمل مكتبي'.replace('مكتبي', 'مكتب')) {
+          cloudState.plans[k].school = 'عمل مكتبي';
+        }
+      });
+    }
     hasUnsaved = false;
     populateFilters();
     renderCards();
@@ -1087,7 +1105,7 @@ function printMobileWeeklyReport() {
   const clone = tableWrap.cloneNode(true);
   clone.querySelectorAll('.no-print').forEach(el => el.remove());
 
-  const dateRangeText = `خطة الزيارات الإشرافية الأسبوعية — الفترة من (${viewDates[0]}) إلى (${viewDates[4]})`;
+  const dateRangeText = `خلاصة الزيارات الإشرافية: من (${viewDates[0]}) إلى (${viewDates[4]})`;
 
   // استخدام المعاينة الداخلية لضمان عملها 100% على متصفحات الهواتف دون حظر النوافذ المنبثقة
   const oldOverlay = document.getElementById('mobilePrintOverlay');
@@ -1268,7 +1286,7 @@ function renderQcmDetails(keepCurrent = false) {
     }
     box.innerHTML = `<select id="qcmSchool">${dOpts}</select>`;
   } else {
-    const offTypes = ['عمل مكتب', 'إجازة سنوية', 'تكليف مديرية', 'تكليف وزارة', 'عطلة رسمية'];
+    const offTypes = ['عمل مكتبي', 'إجازة سنوية', 'تكليف مديرية', 'تكليف وزارة', 'عطلة رسمية'];
     const oOpts = offTypes.map(t => `<option value="${t}" ${savedSchool === t ? 'selected' : ''}>${t}</option>`).join('');
     box.innerHTML = `<select id="qcmSchool">${oOpts}</select>`;
   }
