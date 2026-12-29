@@ -422,9 +422,13 @@
   <div id="mobileWeeklySection" style="display:none;">
     <div class="control-card" style="background:#f5f3ff; border-color:#c4b5fd;">
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <input type="text" id="weeklySearchInput" oninput="renderAllSupervisorsWeekly()" placeholder="🔍 ابحث باسم مشرف، مدرسة، أو تخصص لتنسيق الزيارة...">
+        <select id="weeklySupFilter" onchange="renderAllSupervisorsWeekly()" style="font-size:13.5px; font-weight:bold; background:#fff; border-color:#8b5cf6;">
+          <option value="all">👤 جميع المشرفين</option>
+        </select>
+        <input type="text" id="weeklySearchInput" oninput="renderAllSupervisorsWeekly()" placeholder="🔍 ابحث بمدرسة أو تخصص لتنسيق الزيارة...">
         <div style="display:flex; gap:8px;">
           <select id="weeklyDayFilter" onchange="renderAllSupervisorsWeekly()" style="flex:1; font-size:13.5px; font-weight:bold;">
+
             <option value="all">📅 كل أيام الأسبوع</option>
             <option value="0">الأحد فقط</option>
             <option value="1">الإثنين فقط</option>
@@ -660,7 +664,21 @@ function populateFilters() {
     }
   }
 
+  const weeklySupSel = document.getElementById('weeklySupFilter');
+  if (weeklySupSel) {
+    const prevWeeklySup = weeklySupSel.value;
+    let supOpts = '<option value="all">👤 جميع المشرفين</option>';
+    (cloudState.supervisors || []).forEach(s => {
+      supOpts += `<option value="${s.id}">${s.name}</option>`;
+    });
+    weeklySupSel.innerHTML = supOpts;
+    if (prevWeeklySup && (prevWeeklySup === 'all' || cloudState.supervisors.some(s => String(s.id) === String(prevWeeklySup)))) {
+      weeklySupSel.value = prevWeeklySup;
+    }
+  }
+
   const grpBox = document.getElementById('weeklyGroupCheckboxes');
+
   if (grpBox) {
     const prevChecked = Array.from(grpBox.querySelectorAll('input:checked')).map(cb => cb.value);
     const hasPrev = grpBox.children.length > 0;
@@ -814,6 +832,7 @@ function renderCards() {
 function renderAllSupervisorsWeekly() {
   document.getElementById('weekDateInput').value = viewDates[0];
   const container = document.getElementById('allWeeklyListContainer');
+  const supFilterVal = document.getElementById('weeklySupFilter')?.value || 'all';
   const query = normalizeArabic(document.getElementById('weeklySearchInput')?.value || '');
   const dayFilter = document.getElementById('weeklyDayFilter')?.value || 'all';
   const grpBox = document.getElementById('weeklyGroupCheckboxes');
@@ -843,6 +862,7 @@ function renderAllSupervisorsWeekly() {
   let rowCount = 0;
 
   sortedSups.forEach(sup => {
+    if (supFilterVal !== 'all' && String(sup.id) !== String(supFilterVal)) return;
     if (selectedGroups !== null) {
       const supGrpKey = sup.group ? sup.group : 'none';
       if (!selectedGroups.includes(supGrpKey)) return;
